@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { auditLogService } from '../services/auditLog.service';
 import { eventService } from '../services/event.service';
 import { SearchEventsQuery } from '../validators/event.validator';
 
@@ -6,6 +7,15 @@ export const eventController = {
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await eventService.createEvent(req.body);
+      if (req.user) {
+        await auditLogService.record({
+          adminUserId: req.user.userId,
+          actionType: 'EVENT_CREATED',
+          targetEntity: 'Event',
+          targetEntityId: event.id,
+          metadata: { eventCode: event.eventCode, name: event.name },
+        });
+      }
       res.status(201).json({
         success: true,
         message: 'Event created successfully',
@@ -43,6 +53,15 @@ export const eventController = {
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await eventService.updateEvent(req.params.id, req.body);
+      if (req.user) {
+        await auditLogService.record({
+          adminUserId: req.user.userId,
+          actionType: 'EVENT_UPDATED',
+          targetEntity: 'Event',
+          targetEntityId: event.id,
+          metadata: { eventCode: event.eventCode, name: event.name },
+        });
+      }
       res.status(200).json({
         success: true,
         message: 'Event updated successfully',
@@ -56,6 +75,14 @@ export const eventController = {
   async remove(req: Request, res: Response, next: NextFunction) {
     try {
       await eventService.deleteEvent(req.params.id);
+      if (req.user) {
+        await auditLogService.record({
+          adminUserId: req.user.userId,
+          actionType: 'EVENT_DELETED',
+          targetEntity: 'Event',
+          targetEntityId: req.params.id,
+        });
+      }
       res.status(200).json({
         success: true,
         message: 'Event deleted successfully',

@@ -37,6 +37,20 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      name: 'VYBE API',
+      tagline: 'Discover. Experience. Remember.',
+      status: 'ok',
+      version: '1.0.0',
+      healthEndpoint: '/api/health',
+      databaseHealthEndpoint: '/api/health/database',
+    },
+  });
+});
+
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);

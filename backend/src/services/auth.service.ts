@@ -1,8 +1,10 @@
+import { env } from '../config/env';
 import { userRepository } from '../repositories/user.repository';
 import { AppError } from '../utils/AppError';
 import { signToken } from '../utils/jwt';
 import { comparePassword, hashPassword } from '../utils/password';
 import { LoginInput, RegisterInput } from '../validators/auth.validator';
+import { emailVerificationService } from './emailVerification.service';
 
 export const authService = {
   async register(input: RegisterInput) {
@@ -20,13 +22,29 @@ export const authService = {
       passwordHash,
     });
 
+    const delivery = await emailVerificationService.issueAndSendVerification({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+    });
+
     const token = signToken({
       userId: user.id,
       email: user.email,
       role: user.role,
     });
 
-    return { user, token };
+    return {
+      user,
+      token,
+      emailVerification: {
+        required: true,
+        emailDelivered: delivery.delivered,
+        provider: delivery.provider,
+        previewUrl: delivery.previewUrl,
+        ...(delivery.error && env.NODE_ENV !== 'production' ? { error: delivery.error } : {}),
+      },
+    };
   },
 
   async login(input: LoginInput) {
@@ -42,6 +60,14 @@ export const authService = {
       throw new AppError(401, 'Invalid email or password', 'INVALID_CREDENTIALS');
     }
 
+    if (userRecord.status === 'SUSPENDED') {
+      throw new AppError(
+        403,
+        'Your account has been suspended. Contact an administrator for assistance.',
+        'ACCOUNT_SUSPENDED',
+      );
+    }
+
     const token = signToken({
       userId: userRecord.id,
       email: userRecord.email,
@@ -53,6 +79,9 @@ export const authService = {
       name: userRecord.name,
       email: userRecord.email,
       role: userRecord.role,
+      status: userRecord.status,
+      emailVerified: userRecord.emailVerified,
+      emailVerifiedAt: userRecord.emailVerifiedAt,
       createdAt: userRecord.createdAt,
       updatedAt: userRecord.updatedAt,
     };

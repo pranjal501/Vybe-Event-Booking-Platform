@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role, UserStatus } from '@prisma/client';
 import { prisma } from '../config/prisma';
 
 export interface PublicUser {
@@ -6,15 +6,21 @@ export interface PublicUser {
   name: string;
   email: string;
   role: Role;
+  status: UserStatus;
+  emailVerified: boolean;
+  emailVerifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const publicUserSelect = {
+export const publicUserSelect = {
   id: true,
   name: true,
   email: true,
   role: true,
+  status: true,
+  emailVerified: true,
+  emailVerifiedAt: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -47,6 +53,8 @@ export const userRepository = {
         email: data.email,
         passwordHash: data.passwordHash,
         role: Role.USER,
+        status: UserStatus.ACTIVE,
+        emailVerified: false,
       },
       select: publicUserSelect,
     });

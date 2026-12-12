@@ -41,6 +41,22 @@ export const bookingRepository = {
       where.status = query.status;
     }
 
+    if (query.customer) {
+      where.user = {
+        OR: [
+          { name: { contains: query.customer, mode: 'insensitive' } },
+          { email: { contains: query.customer, mode: 'insensitive' } },
+        ],
+      };
+    }
+
+    if (query.startDate || query.endDate) {
+      where.bookedAt = {
+        ...(query.startDate ? { gte: query.startDate } : {}),
+        ...(query.endDate ? { lte: query.endDate } : {}),
+      };
+    }
+
     if (query.bookingId) {
       const search = `%${query.bookingId}%`;
       const matchingRows = await prisma.$queryRaw<Array<{ id: string }>>`

@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { auditLogService } from '../services/auditLog.service';
 import { bookingService } from '../services/booking.service';
 import { AppError } from '../utils/AppError';
 import { AdminBookingsQuery } from '../validators/booking.validator';
@@ -27,6 +28,15 @@ export const bookingController = {
   async addSeats(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await bookingService.addSeats(req.params.id, req.body.seats);
+      if (req.user) {
+        await auditLogService.record({
+          adminUserId: req.user.userId,
+          actionType: 'SEATS_ADDED',
+          targetEntity: 'Event',
+          targetEntityId: event.id,
+          metadata: { seatsAdded: req.body.seats, totalSeats: event.totalSeats },
+        });
+      }
       res.status(200).json({
         success: true,
         message: 'Seats added successfully',

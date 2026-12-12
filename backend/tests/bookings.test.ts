@@ -29,6 +29,8 @@ describe('Bookings & Cancellation Business Rules (TDD)', () => {
         email: 'usera@vybe.test',
         passwordHash: await hashPassword('UserPass123!'),
         role: 'USER',
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       },
     });
     const userB = await prisma.user.create({
@@ -37,6 +39,8 @@ describe('Bookings & Cancellation Business Rules (TDD)', () => {
         email: 'userb@vybe.test',
         passwordHash: await hashPassword('UserPass123!'),
         role: 'USER',
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       },
     });
 

@@ -250,12 +250,18 @@ async function seed() {
       name: 'VYBE Curator Admin',
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,
+      status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
     },
     create: {
       name: 'VYBE Curator Admin',
       email: 'admin@vybe.com',
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,
+      status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
     },
   });
 
@@ -265,12 +271,18 @@ async function seed() {
       name: 'Riya Kapoor',
       passwordHash: userPasswordHash,
       role: Role.USER,
+      status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
     },
     create: {
       name: 'Riya Kapoor',
       email: 'user@vybe.com',
       passwordHash: userPasswordHash,
       role: Role.USER,
+      status: 'ACTIVE',
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
     },
   });
 

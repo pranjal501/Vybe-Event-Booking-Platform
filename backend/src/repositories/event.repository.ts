@@ -92,6 +92,14 @@ export const eventRepository = {
       });
     }
 
+    if (query.availability === 'available') {
+      andConditions.push({ availableSeats: { gt: 0 } });
+    } else if (query.availability === 'low') {
+      andConditions.push({ availableSeats: { gt: 0, lte: 25 } });
+    } else if (query.availability === 'sold_out') {
+      andConditions.push({ availableSeats: 0 });
+    }
+
     const where: Prisma.EventWhereInput =
       andConditions.length > 0 ? { AND: andConditions } : {};
 

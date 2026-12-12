@@ -100,6 +100,7 @@ export const searchEventsSchema = z.object({
       .enum(['true', 'false'])
       .transform((v) => v === 'true')
       .optional(),
+    availability: z.enum(['all', 'available', 'low', 'sold_out']).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(12),
   }),

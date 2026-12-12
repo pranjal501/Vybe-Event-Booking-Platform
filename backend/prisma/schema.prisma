@@ -12,22 +12,68 @@ enum Role {
   ADMIN
 }
 
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
 enum BookingStatus {
   CONFIRMED
   CANCELLED
 }
 
 model User {
-  id           String    @id @default(uuid()) @db.Uuid
-  name         String
-  email        String    @unique
-  passwordHash String
-  role         Role      @default(USER)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  bookings     Booking[]
+  id                 String                   @id @default(uuid()) @db.Uuid
+  name               String
+  email              String                   @unique
+  passwordHash       String
+  role               Role                     @default(USER)
+  status             UserStatus               @default(ACTIVE)
+  emailVerified      Boolean                  @default(false)
+  emailVerifiedAt    DateTime?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  bookings           Booking[]
+  verificationTokens EmailVerificationToken[]
+  auditLogs          AuditLog[]
 
+  @@index([role])
+  @@index([status])
+  @@index([emailVerified])
   @@map("users")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  adminUserId    String   @db.Uuid
+  actionType     String
+  targetEntity   String
+  targetEntityId String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  adminUser User @relation(fields: [adminUserId], references: [id], onDelete: Restrict)
+
+  @@index([adminUserId])
+  @@index([actionType])
+  @@index([targetEntity])
+  @@index([createdAt])
+  @@map("audit_logs")
 }
 
 model Event {

@@ -41,8 +41,11 @@ export const bookingIdParamSchema = z.object({
 export const adminBookingsQuerySchema = z.object({
   query: z.object({
     bookingId: z.string().trim().optional(),
+    customer: z.string().trim().optional(),
     eventId: z.string().uuid('Invalid event ID filter').optional(),
     status: z.enum(['CONFIRMED', 'CANCELLED']).optional(),
+    startDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
   }),

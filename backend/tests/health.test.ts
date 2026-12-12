@@ -5,14 +5,46 @@ import { describe, expect, it } from 'vitest';
 import { app } from '../src/app';
 import { errorHandler } from '../src/middleware/error.middleware';
 
-describe('Health Check & Database Availability Errors (TDD)', () => {
-  it('returns 200 and connected status from GET /api/health', async () => {
+describe('API Root, Health & Database Availability Errors (TDD)', () => {
+  it('returns API welcome metadata on GET /', async () => {
+    const res = await request(app).get('/');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.name).toBe('VYBE API');
+    expect(res.body.data.status).toBe('ok');
+    expect(res.body.data.version).toBeTypeOf('string');
+    expect(res.body.data.healthEndpoint).toBe('/api/health');
+    expect(res.body.data.databaseHealthEndpoint).toBe('/api/health/database');
+  });
+
+  it('returns 200, uptime, and connected status from GET /api/health', async () => {
     const res = await request(app).get('/api/health');
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.status).toBe('ok');
     expect(res.body.data.database).toBe('connected');
+    expect(res.body.data.uptimeSeconds).toBeTypeOf('number');
+    expect(res.body.data.timestamp).toBeTypeOf('string');
+  });
+
+  it('returns database connectivity status on GET /api/health/database without leaking secrets', async () => {
+    const res = await request(app).get('/api/health/database');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.status).toBe('connected');
+    expect(res.body.data.latencyMs).toBeTypeOf('number');
+    expect(JSON.stringify(res.body)).not.toMatch(/postgresql:|password|postgres@/i);
+  });
+
+  it('returns 404 NOT_FOUND for unknown endpoints', async () => {
+    const res = await request(app).get('/api/does-not-exist');
+
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+    expect(res.body.error.code).toBe('NOT_FOUND');
   });
 
   it('maps PrismaClientInitializationError to 503 DATABASE_UNAVAILABLE', async () => {
