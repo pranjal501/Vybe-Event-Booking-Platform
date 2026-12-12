@@ -5,7 +5,7 @@ import { Toaster } from 'sonner';
 import { AdminRoute, ProtectedRoute } from './components/auth/RouteGuards';
 import { Layout } from './components/layout/Layout';
 import { AuthProvider } from './context/AuthContext';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminControlCenterPage } from './pages/AdminControlCenterPage';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsExplorerPage } from './pages/EventsExplorerPage';
 import { HomePage } from './pages/HomePage';
@@ -13,6 +13,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { VerifyEmailPage } from './pages/VerifyEmailPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -41,6 +42,7 @@ export function AppRoutes() {
         <Route path="/events/:id" element={<EventDetailsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route
           path="/bookings"
           element={
@@ -61,7 +63,15 @@ export function AppRoutes() {
           path="/admin"
           element={
             <AdminRoute>
-              <AdminDashboardPage />
+              <Navigate to="/admin/control-center" replace />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/control-center"
+          element={
+            <AdminRoute>
+              <AdminControlCenterPage />
             </AdminRoute>
           }
         />

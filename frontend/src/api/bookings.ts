@@ -30,8 +30,11 @@ export const bookingsApi = {
 
   async listAllAdmin(params: {
     bookingId?: string;
+    customer?: string;
     eventId?: string;
     status?: string;
+    startDate?: string;
+    endDate?: string;
     page?: number;
     limit?: number;
   }) {

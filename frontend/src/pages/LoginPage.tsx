@@ -38,8 +38,15 @@ export function LoginPage() {
     setServerError(null);
     try {
       const user = await login(values.email, values.password);
-      toast.success(`Welcome back, ${user.name}`);
-      navigate(user.role === 'ADMIN' && from === '/events' ? '/admin' : from, { replace: true });
+      if (!user.emailVerified) {
+        toast.info('Signed in! Please verify your email address to unlock ticket booking.');
+      } else {
+        toast.success(`Welcome back, ${user.name}`);
+      }
+      navigate(
+        user.role === 'ADMIN' && from === '/events' ? '/admin/control-center' : from,
+        { replace: true },
+      );
     } catch (error) {
       const msg = getApiErrorMessage(error, 'Invalid email or password');
       setServerError(msg);

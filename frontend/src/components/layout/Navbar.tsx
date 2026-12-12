@@ -49,10 +49,10 @@ export function Navbar() {
               </NavLink>
             )}
             {isAdmin && (
-              <NavLink to="/admin" className={navLinkClass}>
+              <NavLink to="/admin/control-center" className={navLinkClass}>
                 <span className="inline-flex items-center gap-1.5">
                   <LayoutDashboard className="h-3.5 w-3.5 text-[#B9A5FF]" />
-                  Admin Dashboard
+                  Control Center
                 </span>
               </NavLink>
             )}
@@ -146,12 +146,12 @@ export function Navbar() {
             )}
             {isAdmin && (
               <Link
-                to="/admin"
+                to="/admin/control-center"
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-[#B9A5FF] hover:bg-white/5"
               >
                 <LayoutDashboard className="h-4 w-4" />
-                Admin Dashboard
+                Control Center
               </Link>
             )}
           </div>

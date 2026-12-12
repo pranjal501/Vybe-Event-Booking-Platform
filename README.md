@@ -265,10 +265,10 @@ npm run build
 
 | Suite | Environment | Result | Notes |
 | --- | --- | --- | --- |
-| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL (`127.0.0.1:5434`) | **6 files, 29/29 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health & CORS/DB 503 (3) |
-| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **82.11% Stmts / 82.11% Lines / 93.22% Funcs** | `services`: 87.37%, `repositories`: 95.03%, `controllers`: 87.23%, `utils`: 100%, `validators`: 98.87% |
-| **Frontend Component & UI** (`frontend/tests/*.test.tsx`) | Vitest + React Testing Library + JSDOM | **4 files, 10/10 passed** | Auth validation/login, Explorer filters/error states (503/network/empty), Booking & cancel modal, Admin guard & KPIs |
-| **End-to-End Browser Suite** (`frontend/e2e/vybe.spec.ts`) | Playwright Chromium against live Express + Vite + PostgreSQL 19 | **3/3 passed** | Consumer journey (register → search → book → cancel), Admin CRUD + add seats, Mobile overflow check |
+| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL (`127.0.0.1:5434`) | **8 files, 43/43 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health/Root/CORS/DB 503 (6), Email Verification (7), Admin Control Center (4) |
+| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **83.52% Stmts / 83.52% Lines / 96.62% Funcs** | `services`: 90.6%, `repositories`: 89.93%, `controllers`: 87.91%, `utils`: 96%, `validators`: 99.19% |
+| **Frontend Component & UI** (`frontend/tests/*.test.tsx`) | Vitest + React Testing Library + JSDOM | **5 files, 15/15 passed** | Auth & registration notice, Explorer filters/error states, Booking & verification gate, Verify Email page, Admin Control Center guard & overview |
+| **End-to-End Browser Suite** (`frontend/e2e/vybe.spec.ts`) | Playwright Chromium against live Vite + Express + PostgreSQL 19 | **4/4 passed** | Registration notice & invalid verify link, Consumer login/search/book/cancel, Admin Control Center all 7 modules + CRUD, Mobile overflow check |
 | **Typecheck, Lint & Production Build** | `tsc`, `eslint`, `vite build` | **0 errors** | Both `backend` and `frontend` pass cleanly |
 
 ---
@@ -283,9 +283,21 @@ npm run build
 | --- | --- |
 | ![VYBE Event Details](./docs/screenshots/03-event-details.png) | ![VYBE My Bookings](./docs/screenshots/04-my-bookings.png) |
 
-| Admin Operations Console | Mobile Responsive View |
+| Admin Control Center Overview | User Management |
 | --- | --- |
-| ![VYBE Admin Dashboard](./docs/screenshots/05-admin-dashboard.png) | ![VYBE Mobile Home](./docs/screenshots/06-mobile-home.png) |
+| ![VYBE Control Center Overview](./docs/screenshots/05-admin-dashboard.png) | ![VYBE Admin Users](./docs/screenshots/07-admin-users.png) |
+
+| Event Management | Booking Management |
+| --- | --- |
+| ![VYBE Admin Events](./docs/screenshots/08-admin-events.png) | ![VYBE Admin Bookings](./docs/screenshots/09-admin-bookings.png) |
+
+| Revenue & Analytics | Email Verification & Registration |
+| --- | --- |
+| ![VYBE Admin Analytics](./docs/screenshots/10-admin-analytics.png) | ![VYBE Email Verification Notice](./docs/screenshots/12-registration-verify-notice.png) |
+
+| Verify Email Screen | Mobile Responsive View |
+| --- | --- |
+| ![VYBE Verify Email](./docs/screenshots/11-verify-email.png) | ![VYBE Mobile Home](./docs/screenshots/06-mobile-home.png) |
 
 ---
 

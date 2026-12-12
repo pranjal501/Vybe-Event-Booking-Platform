@@ -41,25 +41,37 @@ Authentication: `Authorization: Bearer <JWT>`
 
 ---
 
-## 1. Health Check
-- **`GET /api/health`**
+## 1. Root & Health Endpoints
+- **`GET /`** *(Public)*
+  - Returns `200` with `{ name: "VYBE API", tagline, status: "ok", version: "1.0.0", healthEndpoint: "/api/health", databaseHealthEndpoint: "/api/health/database" }`.
+- **`GET /api/health`** *(Public)*
   - Verifies API & PostgreSQL connectivity (`SELECT 1`).
-  - Returns `200 { success: true, data: { status: "ok", database: "connected", timestamp } }`.
+  - Returns `200 { success: true, data: { status: "ok", database: "connected", uptimeSeconds, timestamp } }` or `503 DATABASE_UNAVAILABLE`.
+- **`GET /api/health/database`** *(Public)*
+  - Checks database connectivity and latency without exposing credentials.
+  - Returns `200 { success: true, data: { status: "connected", latencyMs, timestamp } }` or `503 DATABASE_UNAVAILABLE`.
 
 ---
 
-## 2. Authentication
+## 2. Authentication & Email Verification
 - **`POST /api/auth/register`**
-  - Body: `{ name: string, email: string, password: string }` (note: `role` is ignored/rejected; always `USER`).
+  - Body: `{ name: string, email: string, password: string }` (`role` is ignored; always `USER`, `emailVerified: false`).
   - Password rules: min 8 chars, at least 1 uppercase, 1 lowercase, 1 number.
-  - Returns `201` with `{ user: { id, name, email, role, createdAt }, token }`.
+  - Creates a 24h SHA-256 hashed verification token in `email_verification_tokens` and dispatches verification email via Nodemailer (or returns clear SMTP status in development).
+  - Returns `201` with `{ user, token, emailVerification: { required, emailDelivered, provider, previewUrl } }`.
   - Duplicate email -> `409 Conflict`.
 - **`POST /api/auth/login`**
   - Body: `{ email: string, password: string }`.
-  - Returns `200` with `{ user: { id, name, email, role, createdAt }, token }`.
-  - Invalid credentials -> `401 Unauthorized`.
+  - Returns `200` with `{ user, token }`.
+  - Invalid credentials -> `401 Unauthorized`; suspended account -> `403 ACCOUNT_SUSPENDED`.
 - **`GET /api/auth/me`** *(Authenticated)*
   - Returns `200` with current user profile + booking stats (`totalBookings`, `totalTicketsBooked`, `upcomingBookings`).
+- **`POST /api/auth/verify-email`**
+  - Body: `{ token: string }`.
+  - Hashes token with SHA-256, checks expiration and single-use, sets `emailVerified = true` and `emailVerifiedAt`.
+- **`POST /api/auth/resend-verification`** *(Rate-limited)*
+  - Body: `{ email: string }`.
+  - Invalidates prior unused tokens, creates a new hashed token, sends email if unverified, and returns a generic `200` response without leaking account existence.
 
 ---
 
@@ -101,13 +113,22 @@ Authentication: `Authorization: Bearer <JWT>`
 
 ---
 
-## 5. Admin Dashboard
-- **`GET /api/admin/dashboard`** *(Admin only)*
-  - Returns:
-    - `totalEvents`
-    - `upcomingEvents`
-    - `totalBookings`
-    - `confirmedBookings`
-    - `confirmedTickets`
-    - `cancelledBookings`
-    - `confirmedRevenue` (exact decimal string formatted cleanly)
+## 5. Admin Control Center Endpoints *(Admin Only)*
+- **`GET /api/admin/dashboard`**
+  - Returns summary counters: `totalEvents`, `upcomingEvents`, `totalBookings`, `confirmedBookings`, `confirmedTickets`, `cancelledBookings`, `confirmedRevenue`.
+- **`GET /api/admin/analytics?range=7d|30d|90d|all`**
+  - Returns full Control Center overview KPIs (`totalUsers`, `verifiedUsers`, `unverifiedUsers`, `suspendedUsers`, `totalEvents`, `upcomingEvents`, `completedEvents`, `totalBookings`, `confirmedBookings`, `cancelledBookings`, `totalTicketsSold`, `availableSeats`, `confirmedRevenue`, `averageBookingValue`, `confirmationRate`) plus time-series, category, status, and top-event chart arrays.
+- **`GET /api/admin/system-health`**
+  - Returns `apiStatus`, `database` (`status`, `latencyMs`), `uptimeSeconds`, `version`, `serverTime`, safe `environment` metadata, `recentErrors`, and `recentActivity`.
+- **`GET /api/admin/activity-logs`**
+  - Query params: `q`, `actionType`, `targetEntity`, `page`, `limit`.
+  - Returns paginated append-only audit logs with `adminUser` summary.
+- **`GET /api/admin/users`**
+  - Query params: `q`, `role`, `emailVerified`, `status`, `page`, `limit`.
+  - Returns paginated users with `totalBookings` (never `passwordHash`).
+- **`GET /api/admin/users/:id`**
+  - Returns user profile and full booking history.
+- **`PATCH /api/admin/users/:id/role`**
+  - Body: `{ role: "USER" | "ADMIN" }`. Rejects self-demotion and removing the last active administrator; logs `USER_ROLE_CHANGED`.
+- **`PATCH /api/admin/users/:id/status`**
+  - Body: `{ status: "ACTIVE" | "SUSPENDED" }`. Rejects self-suspension and suspending the last active administrator; logs `USER_SUSPENDED` / `USER_REACTIVATED`.
