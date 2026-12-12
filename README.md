@@ -9,7 +9,7 @@ A production-quality, full-stack **Event Ticket Booking Platform** built with Re
 VYBE delivers two cohesive experiences on top of a single transactional PostgreSQL core:
 
 1. **Consumer Discovery & Booking Experience**: Editorial landing showcase, backend-powered event explorer (search by name/venue, filter by category, date window, and **INR** price bounds, sort, paginate), rich event details with live seat availability, instant ticket reservations, personal pass management (`My Bookings`) with owner-only pre-event cancellations, and user profile statistics.
-2. **Backend Admin Control Center (`/admin/control-center`)**: Isolated 9-module administration suite featuring Overview KPIs & charts (`INR` / `₹`), User Management (search, role updates with last-admin protection, suspend/reactivate), Event Management (CRUD, unique `eventCode`, INR ticket pricing, `+ Seats`), Booking Management, Revenue & Financial Analytics (`₹`), Database Management (PostgreSQL connectivity, latency, table counts, Prisma migrations), API Management (route registry & live traffic/error metrics), System Monitoring, and append-only Audit Logs.
+2. **Backend Admin Control Center (`/admin/control-center`)**: Isolated 9-module administration suite featuring Overview KPIs & charts (`INR` / `₹`), User Management (search, role updates with last-admin protection, suspend/reactivate), Event Management (CRUD, unique `eventCode`, INR ticket pricing, `+ Seats`), Booking Management, Revenue & Financial Analytics (`₹`), Database Management (PostgreSQL connectivity, latency, table counts, Prisma migrations), API Management (route registry & live traffic/error metrics), System Monitoring, and append-only Audit Logs Display.
 
 ---
 
