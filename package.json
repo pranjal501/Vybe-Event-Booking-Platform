@@ -1,0 +1,17 @@
+{
+  "name": "vybe-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VYBE - Premium Event Ticket Booking Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\""
+  }
+}

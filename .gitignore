@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.test
+.env.*.local
+backend/.env
+backend/.env.test
+frontend/.env
+
+# Build outputs
+dist/
+build/
+*/dist/
+*/build/
+
+# Test & coverage artifacts
+coverage/
+*/coverage/
+playwright-report/
+test-results/
+*/playwright-report/
+*/test-results/
+
+# Local PostgreSQL data directory (if using local postgres runner)
+.pgdata/
+backend/.pgdata/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
