@@ -16,6 +16,7 @@ dist/
 build/
 */dist/
 */build/
+*.tsbuildinfo
 
 # Test & coverage artifacts
 coverage/
@@ -25,9 +26,13 @@ test-results/
 */playwright-report/
 */test-results/
 
-# Local PostgreSQL data directory (if using local postgres runner)
+# Local PostgreSQL data directories (if using local postgres runner)
 .pgdata/
+.pgdata-dev/
+.pgdata-test/
 backend/.pgdata/
+backend/.pgdata-dev/
+backend/.pgdata-test/
 
 # Logs & OS files
 *.log
