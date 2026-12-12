@@ -22,6 +22,9 @@ export function EventCard({ event, featured = false }: EventCardProps) {
             src={event.imageUrl}
             alt={event.name}
             loading="lazy"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
