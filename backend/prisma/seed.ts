@@ -20,7 +20,7 @@ const seedEvents = [
     description:
       'An intimate 360-degree spatial sound and architectural light residency featuring analog modular synthesizers, live strings, and synchronized laser choreography.',
     eventDateTime: daysFromNow(6, 20, 0),
-    ticketPrice: '89.00',
+    ticketPrice: '1499.00',
     totalSeats: 250,
     availableSeats: 64,
     imageUrl:
@@ -34,7 +34,7 @@ const seedEvents = [
     description:
       'A black-tie acoustic evening pairing contemporary jazz quartets with classic horn arrangements inside one of the finest historic theatres.',
     eventDateTime: daysFromNow(12, 19, 30),
-    ticketPrice: '65.00',
+    ticketPrice: '1299.00',
     totalSeats: 180,
     availableSeats: 142,
     imageUrl:
@@ -48,7 +48,7 @@ const seedEvents = [
     description:
       'Six hours of relentless warehouse electronics curated by underground selectors, powered by custom Funktion-One stacks and minimalist monochrome visuals.',
     eventDateTime: daysFromNow(18, 22, 0),
-    ticketPrice: '54.00',
+    ticketPrice: '999.00',
     totalSeats: 320,
     availableSeats: 210,
     imageUrl:
@@ -62,7 +62,7 @@ const seedEvents = [
     description:
       'Deep technical keynotes on distributed inference, agentic workflows, real-time streaming protocols, and resilient cloud architecture led by principal engineers.',
     eventDateTime: daysFromNow(9, 9, 30),
-    ticketPrice: '199.00',
+    ticketPrice: '3999.00',
     totalSeats: 400,
     availableSeats: 185,
     imageUrl:
@@ -76,7 +76,7 @@ const seedEvents = [
     description:
       'Hands-on workshops covering WebGL shaders, motion choreography, design tokens, and high-throughput TypeScript interfaces.',
     eventDateTime: daysFromNow(21, 10, 0),
-    ticketPrice: '129.00',
+    ticketPrice: '2499.00',
     totalSeats: 150,
     availableSeats: 92,
     imageUrl:
@@ -90,7 +90,7 @@ const seedEvents = [
     description:
       'Live robotics demos, embedded firmware lightning talks, and autonomous drone telemetry showcases.',
     eventDateTime: daysFromNow(27, 18, 0),
-    ticketPrice: '39.00',
+    ticketPrice: '799.00',
     totalSeats: 120,
     availableSeats: 78,
     imageUrl:
@@ -104,7 +104,7 @@ const seedEvents = [
     description:
       'High-stakes T20 rivalry under full stadium floodlights with hospitality lounge access and trackside atmosphere.',
     eventDateTime: daysFromNow(8, 19, 0),
-    ticketPrice: '75.00',
+    ticketPrice: '1499.00',
     totalSeats: 500,
     availableSeats: 120,
     imageUrl:
@@ -118,7 +118,7 @@ const seedEvents = [
     description:
       'Five championship bouts featuring top national and international contenders under dramatic ringside lighting.',
     eventDateTime: daysFromNow(16, 20, 0),
-    ticketPrice: '110.00',
+    ticketPrice: '2199.00',
     totalSeats: 300,
     availableSeats: 205,
     imageUrl:
@@ -132,7 +132,7 @@ const seedEvents = [
     description:
       'Chipped twilight run along the Arabian Sea coastline followed by recovery lounges and live ambient sets.',
     eventDateTime: daysFromNow(30, 17, 30),
-    ticketPrice: '35.00',
+    ticketPrice: '699.00',
     totalSeats: 600,
     availableSeats: 440,
     imageUrl:
@@ -146,7 +146,7 @@ const seedEvents = [
     description:
       'Critically acclaimed ensemble drama exploring memory, architecture, and human connection in a stark minimalist set.',
     eventDateTime: daysFromNow(5, 20, 0),
-    ticketPrice: '48.00',
+    ticketPrice: '899.00',
     totalSeats: 140,
     availableSeats: 24,
     imageUrl:
@@ -160,7 +160,7 @@ const seedEvents = [
     description:
       'An evocative fusion of contemporary choreography, live percussion, and sculptural chiaroscuro stage lighting.',
     eventDateTime: daysFromNow(19, 19, 0),
-    ticketPrice: '60.00',
+    ticketPrice: '1199.00',
     totalSeats: 220,
     availableSeats: 165,
     imageUrl:
@@ -174,7 +174,7 @@ const seedEvents = [
     description:
       'Closed-door fireside conversations with category-defining founders, design directors, and seed investors.',
     eventDateTime: daysFromNow(14, 9, 0),
-    ticketPrice: '249.00',
+    ticketPrice: '4999.00',
     totalSeats: 200,
     availableSeats: 88,
     imageUrl:
@@ -188,7 +188,7 @@ const seedEvents = [
     description:
       'Urban planners, climate technologists, and civic architects present next-decade resilient city blueprints.',
     eventDateTime: daysFromNow(25, 10, 0),
-    ticketPrice: '140.00',
+    ticketPrice: '2799.00',
     totalSeats: 180,
     availableSeats: 130,
     imageUrl:
@@ -202,7 +202,7 @@ const seedEvents = [
     description:
       'After-hours private gallery viewing featuring projection mapping, kinetic bronze installations, and curated soundscapes.',
     eventDateTime: daysFromNow(7, 18, 30),
-    ticketPrice: '42.00',
+    ticketPrice: '799.00',
     totalSeats: 160,
     availableSeats: 55,
     imageUrl:
@@ -216,7 +216,7 @@ const seedEvents = [
     description:
       'Rare 35mm independent cinema screening followed by a curated deep-listening vinyl session and director Q&A.',
     eventDateTime: daysFromNow(23, 19, 0),
-    ticketPrice: '32.00',
+    ticketPrice: '499.00',
     totalSeats: 90,
     availableSeats: 48,
     imageUrl:
@@ -230,7 +230,7 @@ const seedEvents = [
     description:
       'Limited-capacity sunset chamber orchestra performing modern classical works overlooking the city skyline.',
     eventDateTime: daysFromNow(3, 18, 30),
-    ticketPrice: '95.00',
+    ticketPrice: '1999.00',
     totalSeats: 80,
     availableSeats: 9,
     imageUrl:
@@ -251,8 +251,6 @@ async function seed() {
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,
       status: 'ACTIVE',
-      emailVerified: true,
-      emailVerifiedAt: new Date(),
     },
     create: {
       name: 'VYBE Curator Admin',
@@ -260,8 +258,6 @@ async function seed() {
       passwordHash: adminPasswordHash,
       role: Role.ADMIN,
       status: 'ACTIVE',
-      emailVerified: true,
-      emailVerifiedAt: new Date(),
     },
   });
 
@@ -272,8 +268,6 @@ async function seed() {
       passwordHash: userPasswordHash,
       role: Role.USER,
       status: 'ACTIVE',
-      emailVerified: true,
-      emailVerifiedAt: new Date(),
     },
     create: {
       name: 'Riya Kapoor',
@@ -281,8 +275,6 @@ async function seed() {
       passwordHash: userPasswordHash,
       role: Role.USER,
       status: 'ACTIVE',
-      emailVerified: true,
-      emailVerifiedAt: new Date(),
     },
   });
 

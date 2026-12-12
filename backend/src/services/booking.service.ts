@@ -25,20 +25,13 @@ export const bookingService = {
   async bookTickets(userId: string, eventId: string, tickets: number) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { emailVerified: true, status: true },
+      select: { status: true },
     });
     if (!user) {
       throw new AppError(401, 'User account not found', 'UNAUTHORIZED');
     }
     if (user.status === 'SUSPENDED') {
       throw new AppError(403, 'Your account has been suspended', 'ACCOUNT_SUSPENDED');
-    }
-    if (!user.emailVerified) {
-      throw new AppError(
-        403,
-        'Please verify your email address before booking tickets.',
-        'EMAIL_NOT_VERIFIED',
-      );
     }
 
     return prisma.$transaction(async (tx) => {

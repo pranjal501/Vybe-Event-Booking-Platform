@@ -18,8 +18,6 @@ describe('Admin Control Center APIs (TDD)', () => {
         email: 'leadadmin@vybe.test',
         passwordHash: await hashPassword('AdminPass123!'),
         role: 'ADMIN',
-        emailVerified: true,
-        emailVerifiedAt: new Date(),
       },
     });
     const user = await prisma.user.create({
@@ -28,7 +26,6 @@ describe('Admin Control Center APIs (TDD)', () => {
         email: 'kiran@vybe.test',
         passwordHash: await hashPassword('UserPass123!'),
         role: 'USER',
-        emailVerified: false,
       },
     });
 
@@ -42,6 +39,9 @@ describe('Admin Control Center APIs (TDD)', () => {
     const endpoints = [
       '/api/admin/analytics',
       '/api/admin/system-health',
+      '/api/admin/database-health',
+      '/api/admin/api-routes',
+      '/api/admin/api-metrics',
       '/api/admin/activity-logs',
       '/api/admin/users',
       `/api/admin/users/${userId}`,
@@ -57,7 +57,7 @@ describe('Admin Control Center APIs (TDD)', () => {
 
   it('lists, searches, filters users, inspects user bookings, and never exposes passwordHash', async () => {
     const res = await request(app)
-      .get('/api/admin/users?q=kiran&role=USER&emailVerified=false')
+      .get('/api/admin/users?q=kiran&role=USER')
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(200);
@@ -136,12 +136,6 @@ describe('Admin Control Center APIs (TDD)', () => {
     expect(createRes.status).toBe(201);
     const eventId = createRes.body.data.event.id;
 
-    // Verify user & book 2 tickets + cancel 1 booking
-    await prisma.user.update({
-      where: { id: userId },
-      data: { emailVerified: true, emailVerifiedAt: new Date() },
-    });
-
     await request(app)
       .post(`/api/events/${eventId}/book`)
       .set('Authorization', `Bearer ${userToken}`)
@@ -160,8 +154,8 @@ describe('Admin Control Center APIs (TDD)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(analyticsRes.status).toBe(200);
+    expect(analyticsRes.body.data.currency).toBe('INR');
     expect(analyticsRes.body.data.overview.totalUsers).toBe(2);
-    expect(analyticsRes.body.data.overview.verifiedUsers).toBe(2);
     expect(analyticsRes.body.data.overview.confirmedBookings).toBe(1);
     expect(analyticsRes.body.data.overview.cancelledBookings).toBe(1);
     expect(analyticsRes.body.data.overview.totalTicketsSold).toBe(2);
@@ -174,12 +168,54 @@ describe('Admin Control Center APIs (TDD)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.data.database.status).toBe('connected');
-    expect(JSON.stringify(healthRes.body)).not.toMatch(/JWT_SECRET|SMTP_PASSWORD|postgresql:/i);
+    expect(JSON.stringify(healthRes.body)).not.toMatch(/JWT_SECRET|DATABASE_URL|postgresql:/i);
 
     const logsRes = await request(app)
       .get('/api/admin/activity-logs?actionType=EVENT_CREATED')
       .set('Authorization', `Bearer ${adminToken}`);
     expect(logsRes.status).toBe(200);
     expect(logsRes.body.data.logs).toHaveLength(1);
+  });
+
+  it('returns safe database health, migration status, registered API routes, and live API metrics', async () => {
+    await request(app).get('/api/events').expect(200);
+
+    const dbHealthRes = await request(app)
+      .get('/api/admin/database-health')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(dbHealthRes.status).toBe(200);
+    expect(dbHealthRes.body.data.status).toBe('connected');
+    expect(typeof dbHealthRes.body.data.databaseName).toBe('string');
+    expect(typeof dbHealthRes.body.data.latencyMs).toBe('number');
+    expect(dbHealthRes.body.data.tableCounts).toEqual(
+      expect.objectContaining({
+        users: expect.any(Number),
+        events: expect.any(Number),
+        bookings: expect.any(Number),
+        auditLogs: expect.any(Number),
+      }),
+    );
+    expect(Array.isArray(dbHealthRes.body.data.migrations.history)).toBe(true);
+    expect(JSON.stringify(dbHealthRes.body)).not.toMatch(/JWT_SECRET|postgresql:|password/i);
+
+    const routesRes = await request(app)
+      .get('/api/admin/api-routes')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(routesRes.status).toBe(200);
+    expect(Array.isArray(routesRes.body.data.routes)).toBe(true);
+    expect(
+      routesRes.body.data.routes.some(
+        (r: { method: string; path: string; adminOnly: boolean }) =>
+          r.method === 'GET' && r.path === '/api/admin/database-health' && r.adminOnly === true,
+      ),
+    ).toBe(true);
+
+    const metricsRes = await request(app)
+      .get('/api/admin/api-metrics')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(metricsRes.status).toBe(200);
+    expect(metricsRes.body.data.totalRequests).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(metricsRes.body.data.endpoints)).toBe(true);
+    expect(Array.isArray(metricsRes.body.data.recentErrors)).toBe(true);
   });
 });

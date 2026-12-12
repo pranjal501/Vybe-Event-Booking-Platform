@@ -10,10 +10,6 @@ export const adminUsersQuerySchema = z.object({
   query: z.object({
     q: z.string().trim().optional(),
     role: z.enum(['USER', 'ADMIN']).optional(),
-    emailVerified: z
-      .enum(['true', 'false'])
-      .transform((v) => v === 'true')
-      .optional(),
     status: z.enum(['ACTIVE', 'SUSPENDED']).optional(),
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),

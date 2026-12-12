@@ -29,6 +29,33 @@ export const adminController = {
     }
   },
 
+  async databaseHealth(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = await adminAnalyticsService.getDatabaseHealth();
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async apiRoutes(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = adminAnalyticsService.getRegisteredApiRoutes();
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async apiMetrics(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const data = adminAnalyticsService.getApiMetrics();
+      res.status(200).json({ success: true, data });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async activityLogs(req: Request, res: Response, next: NextFunction) {
     try {
       const data = await auditLogService.listLogs(req.query as unknown as AuditLogsQuery);

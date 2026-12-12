@@ -19,6 +19,9 @@ router.use(authenticate, requireAdmin);
 router.get('/dashboard', bookingController.dashboard);
 router.get('/analytics', validate(analyticsQuerySchema), adminController.analytics);
 router.get('/system-health', adminController.systemHealth);
+router.get('/database-health', adminController.databaseHealth);
+router.get('/api-routes', adminController.apiRoutes);
+router.get('/api-metrics', adminController.apiMetrics);
 router.get('/activity-logs', validate(auditLogsQuerySchema), adminController.activityLogs);
 
 router.get('/users', validate(adminUsersQuerySchema), adminController.listUsers);

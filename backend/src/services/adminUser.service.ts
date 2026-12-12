@@ -21,10 +21,6 @@ export const adminUserService = {
       where.role = query.role;
     }
 
-    if (query.emailVerified !== undefined) {
-      where.emailVerified = query.emailVerified;
-    }
-
     if (query.status) {
       where.status = query.status;
     }

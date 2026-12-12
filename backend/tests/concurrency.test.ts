@@ -14,8 +14,6 @@ describe('Concurrent Bookings Safety (PostgreSQL Row Locking)', () => {
           email: 'buyera@vybe.test',
           passwordHash: await hashPassword('Password123!'),
           role: 'USER',
-          emailVerified: true,
-          emailVerifiedAt: new Date(),
         },
       }),
       prisma.user.create({
@@ -24,8 +22,6 @@ describe('Concurrent Bookings Safety (PostgreSQL Row Locking)', () => {
           email: 'buyerb@vybe.test',
           passwordHash: await hashPassword('Password123!'),
           role: 'USER',
-          emailVerified: true,
-          emailVerifiedAt: new Date(),
         },
       }),
       prisma.event.create({
@@ -96,8 +92,6 @@ describe('Concurrent Bookings Safety (PostgreSQL Row Locking)', () => {
             email: `racer${idx}@vybe.test`,
             passwordHash: await hashPassword('Password123!'),
             role: 'USER',
-            emailVerified: true,
-            emailVerifiedAt: new Date(),
           },
         }),
       ),

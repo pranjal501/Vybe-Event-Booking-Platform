@@ -7,7 +7,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "audit_logs", "email_verification_tokens", "bookings", "events", "users" RESTART IDENTITY CASCADE;',
+    'TRUNCATE TABLE "audit_logs", "bookings", "events", "users" RESTART IDENTITY CASCADE;',
   );
 });
 

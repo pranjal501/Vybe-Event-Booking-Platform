@@ -7,8 +7,6 @@ export interface PublicUser {
   email: string;
   role: Role;
   status: UserStatus;
-  emailVerified: boolean;
-  emailVerifiedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,8 +17,6 @@ export const publicUserSelect = {
   email: true,
   role: true,
   status: true,
-  emailVerified: true,
-  emailVerifiedAt: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -54,7 +50,6 @@ export const userRepository = {
         passwordHash: data.passwordHash,
         role: Role.USER,
         status: UserStatus.ACTIVE,
-        emailVerified: false,
       },
       select: publicUserSelect,
     });

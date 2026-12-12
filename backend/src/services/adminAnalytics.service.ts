@@ -1,9 +1,18 @@
 import { Prisma } from '@prisma/client';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
-import { emailService } from '../email/email.service';
+import { getApiMetricsSnapshot, REGISTERED_API_ROUTES } from '../utils/apiMetricsStore';
 import { getRecentOperationalErrors } from '../utils/errorLogStore';
 import { AnalyticsRange } from '../validators/admin.validator';
+
+function getSafeDatabaseName(): string {
+  try {
+    const parsed = new URL(env.DATABASE_URL);
+    return parsed.pathname.replace(/^\//, '') || 'vybe';
+  } catch {
+    return 'vybe';
+  }
+}
 
 function getStartDateForRange(range: AnalyticsRange): Date | null {
   if (range === 'all') return null;
@@ -30,8 +39,6 @@ export const adminAnalyticsService = {
 
     const [
       totalUsers,
-      verifiedUsers,
-      unverifiedUsers,
       suspendedUsers,
       totalEvents,
       upcomingEvents,
@@ -43,8 +50,6 @@ export const adminAnalyticsService = {
       confirmedBookingsAll,
     ] = await Promise.all([
       prisma.user.count(),
-      prisma.user.count({ where: { emailVerified: true } }),
-      prisma.user.count({ where: { emailVerified: false } }),
       prisma.user.count({ where: { status: 'SUSPENDED' } }),
       prisma.event.count(),
       prisma.event.count({ where: { eventDateTime: { gt: now } } }),
@@ -241,10 +246,9 @@ export const adminAnalyticsService = {
 
     return {
       range,
+      currency: 'INR' as const,
       overview: {
         totalUsers,
-        verifiedUsers,
-        unverifiedUsers,
         suspendedUsers,
         totalEvents,
         upcomingEvents,
@@ -289,7 +293,7 @@ export const adminAnalyticsService = {
       prisma.user.findMany({
         orderBy: { createdAt: 'desc' },
         take: 6,
-        select: { id: true, name: true, email: true, emailVerified: true, emailVerifiedAt: true, createdAt: true },
+        select: { id: true, name: true, email: true, createdAt: true },
       }),
       prisma.booking.findMany({
         orderBy: { updatedAt: 'desc' },
@@ -311,11 +315,9 @@ export const adminAnalyticsService = {
     const recentActivity = [
       ...recentUsers.map((u) => ({
         id: `user-${u.id}`,
-        type: u.emailVerified ? 'EMAIL_VERIFIED' : 'USER_REGISTERED',
-        summary: u.emailVerified
-          ? `${u.name} (${u.email}) verified their email`
-          : `New registration: ${u.name} (${u.email})`,
-        timestamp: (u.emailVerifiedAt ?? u.createdAt).toISOString(),
+        type: 'USER_REGISTERED',
+        summary: `New registration: ${u.name} (${u.email})`,
+        timestamp: u.createdAt.toISOString(),
       })),
       ...recentBookings.map((b) => ({
         id: `booking-${b.id}`,
@@ -336,8 +338,6 @@ export const adminAnalyticsService = {
       .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
       .slice(0, 15);
 
-    const smtpConfigured = emailService.isSmtpConfigured();
-
     return {
       apiStatus: 'ok',
       database: {
@@ -351,15 +351,83 @@ export const adminAnalyticsService = {
         nodeEnv: env.NODE_ENV,
         nodeVersion: process.version,
         port: env.PORT,
-        smtpConfigured,
-        emailProvider: smtpConfigured
-          ? 'smtp'
-          : env.SMTP_USE_ETHEREAL
-            ? 'ethereal'
-            : 'unconfigured',
+        currency: 'INR',
       },
       recentErrors: getRecentOperationalErrors(),
       recentActivity,
     };
+  },
+
+  async getDatabaseHealth() {
+    let status: 'connected' | 'disconnected' = 'connected';
+    let latencyMs = 0;
+
+    try {
+      const start = performance.now();
+      await prisma.$queryRaw`SELECT 1`;
+      latencyMs = Math.round((performance.now() - start) * 100) / 100;
+    } catch {
+      status = 'disconnected';
+    }
+
+    const [users, events, bookings, auditLogs, rawMigrations] = await Promise.all([
+      prisma.user.count(),
+      prisma.event.count(),
+      prisma.booking.count(),
+      prisma.auditLog.count(),
+      prisma.$queryRaw<
+        Array<{
+          migration_name: string;
+          finished_at: Date | null;
+          applied_steps_count: number;
+          rolled_back_at: Date | null;
+        }>
+      >`SELECT migration_name, finished_at, applied_steps_count, rolled_back_at FROM "_prisma_migrations" ORDER BY started_at DESC LIMIT 20`.catch(
+        () => [],
+      ),
+    ]);
+
+    const recentErrors = getRecentOperationalErrors().filter(
+      (err) => err.code === 'INTERNAL_ERROR' || err.statusCode >= 500,
+    );
+
+    const history = rawMigrations.map((m) => ({
+      name: m.migration_name,
+      finishedAt: m.finished_at ? m.finished_at.toISOString() : null,
+      appliedStepsCount: Number(m.applied_steps_count),
+      status: m.rolled_back_at ? 'rolled_back' : m.finished_at ? 'applied' : 'pending',
+    }));
+
+    return {
+      status,
+      databaseName: getSafeDatabaseName(),
+      engine: 'PostgreSQL',
+      latencyMs,
+      checkedAt: new Date().toISOString(),
+      tableCounts: {
+        users,
+        events,
+        bookings,
+        auditLogs,
+      },
+      migrations: {
+        totalApplied: history.filter((m) => m.status === 'applied').length,
+        hasPending: history.some((m) => m.status === 'pending'),
+        history,
+      },
+      recentErrors,
+    };
+  },
+
+  getRegisteredApiRoutes() {
+    return {
+      baseUrl: '/api',
+      totalRoutes: REGISTERED_API_ROUTES.length,
+      routes: REGISTERED_API_ROUTES,
+    };
+  },
+
+  getApiMetrics() {
+    return getApiMetricsSnapshot();
   },
 };

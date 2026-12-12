@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.routes';
 import bookingRoutes from './routes/booking.routes';
 import eventRoutes from './routes/event.routes';
 import healthRoutes from './routes/health.routes';
+import { recordApiRequest } from './utils/apiMetricsStore';
 import { AppError } from './utils/AppError';
 
 const app = express();
@@ -36,6 +37,15 @@ app.use(
   }),
 );
 app.use(express.json({ limit: '1mb' }));
+
+app.use((req, res, next) => {
+  const start = performance.now();
+  res.on('finish', () => {
+    const durationMs = Math.round((performance.now() - start) * 100) / 100;
+    recordApiRequest(req.method, req.originalUrl, res.statusCode, durationMs);
+  });
+  next();
+});
 
 app.get('/', (_req, res) => {
   res.status(200).json({
