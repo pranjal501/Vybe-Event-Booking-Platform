@@ -1,8 +1,9 @@
 import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
-import EmbeddedPostgres from 'embedded-postgres';
+import { Client } from 'pg';
 
 const TEST_PORT = 5434;
 const TEST_USER = 'vybe';
@@ -30,22 +31,21 @@ function isPortOpen(port: number, host = '127.0.0.1'): Promise<boolean> {
   });
 }
 
-function getPgCtlPath(): string | null {
-  const candidates = [
-    path.resolve(
-      process.cwd(),
-      'node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe',
-    ),
-    path.resolve(
-      process.cwd(),
-      'node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl',
-    ),
-    path.resolve(
-      process.cwd(),
-      'node_modules/@embedded-postgres/darwin-arm64/native/bin/pg_ctl',
-    ),
+function resolvePgBinaries(): { initdb: string; pgCtl: string } | null {
+  const pkgDirs = [
+    path.resolve(process.cwd(), 'node_modules/@embedded-postgres/windows-x64/native/bin'),
+    path.resolve(process.cwd(), 'node_modules/@embedded-postgres/linux-x64/native/bin'),
+    path.resolve(process.cwd(), 'node_modules/@embedded-postgres/darwin-arm64/native/bin'),
   ];
-  return candidates.find((p) => fs.existsSync(p)) ?? null;
+  for (const binDir of pkgDirs) {
+    const ext = process.platform === 'win32' ? '.exe' : '';
+    const initdb = path.join(binDir, `initdb${ext}`);
+    const pgCtl = path.join(binDir, `pg_ctl${ext}`);
+    if (fs.existsSync(initdb) && fs.existsSync(pgCtl)) {
+      return { initdb, pgCtl };
+    }
+  }
+  return null;
 }
 
 export async function setup() {
@@ -63,32 +63,59 @@ export async function setup() {
 
   const alreadyRunning = await isPortOpen(TEST_PORT);
   if (!alreadyRunning && !process.env.TEST_DATABASE_URL_EXTERNAL) {
-    const pgDir = path.resolve(process.cwd(), '.pgdata-test');
-    const pgCtl = getPgCtlPath();
-
-    if (fs.existsSync(path.join(pgDir, 'postmaster.pid')) && pgCtl) {
-      try {
-        execFileSync(pgCtl, ['-D', pgDir, '-m', 'immediate', 'stop'], { stdio: 'ignore' });
-      } catch {
-        // Ignore stale pid cleanup errors
-      }
+    const bins = resolvePgBinaries();
+    if (!bins) {
+      throw new Error('PostgreSQL binaries not found and TEST_DATABASE_URL is not running.');
     }
 
+    const pgDir = path.resolve(process.cwd(), '.pgdata-test');
+    if (fs.existsSync(path.join(pgDir, 'postmaster.pid'))) {
+      try {
+        execFileSync(bins.pgCtl, ['-D', pgDir, '-m', 'immediate', 'stop'], { stdio: 'ignore' });
+      } catch {
+        // Ignore stale pid stop error
+      }
+    }
     fs.rmSync(pgDir, { recursive: true, force: true });
 
-    const pgInstance = new EmbeddedPostgres({
-      databaseDir: pgDir,
+    const pwFile = path.join(os.tmpdir(), `vybe-pg-pw-${Date.now()}.txt`);
+    fs.writeFileSync(pwFile, `${TEST_PASSWORD}\n`, 'utf8');
+
+    try {
+      execFileSync(
+        bins.initdb,
+        [
+          `--pgdata=${pgDir}`,
+          '--auth=password',
+          `--username=${TEST_USER}`,
+          `--pwfile=${pwFile}`,
+          '--encoding=UTF8',
+          '--locale=C',
+        ],
+        { stdio: 'pipe' },
+      );
+    } finally {
+      fs.rmSync(pwFile, { force: true });
+    }
+
+    const logFile = path.join(pgDir, 'postgres.log');
+    execFileSync(
+      bins.pgCtl,
+      ['-D', pgDir, '-l', logFile, '-o', `-p ${TEST_PORT}`, 'start'],
+      { stdio: 'ignore' },
+    );
+
+    const client = new Client({
+      host: '127.0.0.1',
+      port: TEST_PORT,
       user: TEST_USER,
       password: TEST_PASSWORD,
-      port: TEST_PORT,
-      persistent: true,
-      initdbFlags: ['--encoding=UTF8', '--locale=C'],
-      onLog: () => {},
+      database: 'postgres',
     });
+    await client.connect();
+    await client.query(`CREATE DATABASE ${TEST_DB}`);
+    await client.end();
 
-    await pgInstance.initialise();
-    await pgInstance.start();
-    await pgInstance.createDatabase(TEST_DB);
     managedPgDir = pgDir;
   }
 
@@ -101,21 +128,21 @@ export async function setup() {
 
 export async function teardown() {
   if (managedPgDir) {
-    const pgCtl = getPgCtlPath();
-    if (pgCtl && fs.existsSync(managedPgDir)) {
+    const bins = resolvePgBinaries();
+    if (bins && fs.existsSync(managedPgDir)) {
       try {
-        execFileSync(pgCtl, ['-D', managedPgDir, '-m', 'immediate', 'stop'], {
+        execFileSync(bins.pgCtl, ['-D', managedPgDir, '-m', 'immediate', 'stop'], {
           stdio: 'ignore',
           timeout: 5000,
         });
       } catch {
-        // Ignore stop errors during teardown
+        // Ignore stop errors
       }
     }
     try {
       fs.rmSync(managedPgDir, { recursive: true, force: true });
     } catch {
-      // Ignore Windows file lock cleanup if any
+      // Ignore cleanup errors
     }
     managedPgDir = null;
   }
