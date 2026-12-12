@@ -13,7 +13,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "pg:start": "tsx src/scripts/pg-dev.ts start",
+    "pg:stop": "tsx src/scripts/pg-dev.ts stop"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
