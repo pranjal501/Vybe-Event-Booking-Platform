@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -9,7 +9,7 @@ const TEST_USER = 'vybe';
 const TEST_PASSWORD = 'vybe_dev_password';
 const TEST_DB = 'vybe_test_db';
 
-let pgInstance: EmbeddedPostgres | null = null;
+let managedPgDir: string | null = null;
 
 function isPortOpen(port: number, host = '127.0.0.1'): Promise<boolean> {
   return new Promise((resolve) => {
@@ -30,6 +30,24 @@ function isPortOpen(port: number, host = '127.0.0.1'): Promise<boolean> {
   });
 }
 
+function getPgCtlPath(): string | null {
+  const candidates = [
+    path.resolve(
+      process.cwd(),
+      'node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe',
+    ),
+    path.resolve(
+      process.cwd(),
+      'node_modules/@embedded-postgres/linux-x64/native/bin/pg_ctl',
+    ),
+    path.resolve(
+      process.cwd(),
+      'node_modules/@embedded-postgres/darwin-arm64/native/bin/pg_ctl',
+    ),
+  ];
+  return candidates.find((p) => fs.existsSync(p)) ?? null;
+}
+
 export async function setup() {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET =
@@ -46,19 +64,32 @@ export async function setup() {
   const alreadyRunning = await isPortOpen(TEST_PORT);
   if (!alreadyRunning && !process.env.TEST_DATABASE_URL_EXTERNAL) {
     const pgDir = path.resolve(process.cwd(), '.pgdata-test');
+    const pgCtl = getPgCtlPath();
+
+    if (fs.existsSync(path.join(pgDir, 'postmaster.pid')) && pgCtl) {
+      try {
+        execFileSync(pgCtl, ['-D', pgDir, '-m', 'immediate', 'stop'], { stdio: 'ignore' });
+      } catch {
+        // Ignore stale pid cleanup errors
+      }
+    }
+
     fs.rmSync(pgDir, { recursive: true, force: true });
 
-    pgInstance = new EmbeddedPostgres({
+    const pgInstance = new EmbeddedPostgres({
       databaseDir: pgDir,
       user: TEST_USER,
       password: TEST_PASSWORD,
       port: TEST_PORT,
-      persistent: false,
+      persistent: true,
+      initdbFlags: ['--encoding=UTF8', '--locale=C'],
+      onLog: () => {},
     });
 
     await pgInstance.initialise();
     await pgInstance.start();
     await pgInstance.createDatabase(TEST_DB);
+    managedPgDir = pgDir;
   }
 
   execSync('npx prisma migrate deploy', {
@@ -69,8 +100,23 @@ export async function setup() {
 }
 
 export async function teardown() {
-  if (pgInstance) {
-    await pgInstance.stop();
-    pgInstance = null;
+  if (managedPgDir) {
+    const pgCtl = getPgCtlPath();
+    if (pgCtl && fs.existsSync(managedPgDir)) {
+      try {
+        execFileSync(pgCtl, ['-D', managedPgDir, '-m', 'immediate', 'stop'], {
+          stdio: 'ignore',
+          timeout: 5000,
+        });
+      } catch {
+        // Ignore stop errors during teardown
+      }
+    }
+    try {
+      fs.rmSync(managedPgDir, { recursive: true, force: true });
+    } catch {
+      // Ignore Windows file lock cleanup if any
+    }
+    managedPgDir = null;
   }
 }
