@@ -33,4 +33,18 @@ describe('Health Check & Database Availability Errors (TDD)', () => {
     expect(res.body.success).toBe(false);
     expect(res.body.error.code).toBe('DATABASE_UNAVAILABLE');
   });
+
+  it('allows configured CORS origin and rejects disallowed origin with 403 CORS_FORBIDDEN', async () => {
+    const okRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173');
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+
+    const badRes = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://evil.example.com');
+    expect(badRes.status).toBe(403);
+    expect(badRes.body.error.code).toBe('CORS_FORBIDDEN');
+  });
 });

@@ -8,6 +8,7 @@ import authRoutes from './routes/auth.routes';
 import bookingRoutes from './routes/booking.routes';
 import eventRoutes from './routes/event.routes';
 import healthRoutes from './routes/health.routes';
+import { AppError } from './utils/AppError';
 
 const app = express();
 
@@ -15,14 +16,21 @@ const allowedOrigins = env.CORS_ORIGIN.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+const isLocalDevOrigin = (origin: string) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+
 app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        (env.NODE_ENV === 'development' && isLocalDevOrigin(origin))
+      ) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS'));
+      return callback(new AppError(403, 'Origin not allowed by CORS', 'CORS_FORBIDDEN'));
     },
     credentials: true,
   }),

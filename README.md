@@ -265,8 +265,8 @@ npm run build
 
 | Suite | Environment | Result | Notes |
 | --- | --- | --- | --- |
-| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL (`127.0.0.1:5434`) | **6 files, 28/28 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health & DB 503 (2) |
-| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **82.03% Stmts / 82.03% Lines / 94.82% Funcs** | `services`: 87.37%, `repositories`: 95.03%, `controllers`: 87.23%, `utils`: 100%, `validators`: 98.87% |
+| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL (`127.0.0.1:5434`) | **6 files, 29/29 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health & CORS/DB 503 (3) |
+| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **82.11% Stmts / 82.11% Lines / 93.22% Funcs** | `services`: 87.37%, `repositories`: 95.03%, `controllers`: 87.23%, `utils`: 100%, `validators`: 98.87% |
 | **Frontend Component & UI** (`frontend/tests/*.test.tsx`) | Vitest + React Testing Library + JSDOM | **4 files, 10/10 passed** | Auth validation/login, Explorer filters/error states (503/network/empty), Booking & cancel modal, Admin guard & KPIs |
 | **End-to-End Browser Suite** (`frontend/e2e/vybe.spec.ts`) | Playwright Chromium against live Express + Vite + PostgreSQL 19 | **3/3 passed** | Consumer journey (register → search → book → cancel), Admin CRUD + add seats, Mobile overflow check |
 | **Typecheck, Lint & Production Build** | `tsc`, `eslint`, `vite build` | **0 errors** | Both `backend` and `frontend` pass cleanly |
