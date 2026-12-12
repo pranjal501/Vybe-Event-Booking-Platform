@@ -16,7 +16,7 @@ import {
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { bookingsApi } from '../api/bookings';
-import { getApiErrorMessage } from '../api/client';
+import { classifyApiError, getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -44,6 +44,8 @@ export function EventDetailsPage() {
     data: event,
     isLoading,
     isError,
+    error,
+    refetch,
   } = useQuery({
     queryKey: ['event', id],
     queryFn: () => eventsApi.getById(id!),
@@ -82,16 +84,29 @@ export function EventDetailsPage() {
   }
 
   if (isError || !event) {
+    const errorInfo = isError ? classifyApiError(error) : null;
+    const isNotFound = errorInfo?.status === 404 || !isError;
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
         <EmptyState
           icon={<AlertCircle className="h-6 w-6" />}
-          title="Event not found"
-          description="This experience may have been removed or the link is invalid."
+          title={isNotFound ? 'Event not found' : errorInfo!.title}
+          description={
+            isNotFound
+              ? 'This experience may have been removed or the link is invalid.'
+              : errorInfo!.message
+          }
           action={
-            <Link to="/events">
-              <Button variant="primary">Browse Events</Button>
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              {!isNotFound && (
+                <Button variant="primary" onClick={() => refetch()}>
+                  Retry
+                </Button>
+              )}
+              <Link to="/events">
+                <Button variant={isNotFound ? 'primary' : 'secondary'}>Browse Events</Button>
+              </Link>
+            </div>
           }
         />
       </div>

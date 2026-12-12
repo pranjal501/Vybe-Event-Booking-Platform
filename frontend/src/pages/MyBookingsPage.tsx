@@ -4,7 +4,7 @@ import { Calendar, MapPin, Ticket, XCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { bookingsApi } from '../api/bookings';
-import { getApiErrorMessage } from '../api/client';
+import { classifyApiError, getApiErrorMessage } from '../api/client';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState, Skeleton } from '../components/ui/Feedback';
@@ -27,11 +27,14 @@ export function MyBookingsPage() {
     data: bookings,
     isLoading,
     isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: ['bookings', 'me'],
     queryFn: () => bookingsApi.myBookings(),
   });
+
+  const errorInfo = isError ? classifyApiError(error) : null;
 
   const cancelMutation = useMutation({
     mutationFn: (bookingId: string) => bookingsApi.cancel(bookingId),
@@ -76,11 +79,11 @@ export function MyBookingsPage() {
           Array.from({ length: 3 }).map((_, idx) => (
             <Skeleton key={idx} className="h-36 w-full rounded-2xl" />
           ))
-        ) : isError ? (
+        ) : isError && errorInfo ? (
           <EmptyState
             icon={<XCircle className="h-6 w-6" />}
-            title="Could not load your bookings"
-            description="Please retry fetching your booking history."
+            title={errorInfo.title}
+            description={errorInfo.message}
             action={
               <Button variant="secondary" onClick={() => refetch()}>
                 Retry

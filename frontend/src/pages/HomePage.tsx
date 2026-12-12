@@ -16,6 +16,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { classifyApiError } from '../api/client';
 import { eventsApi } from '../api/events';
 import { EventCard } from '../components/events/EventCard';
 import { Badge } from '../components/ui/Badge';
@@ -58,7 +59,7 @@ export function HomePage() {
   const [heroSearch, setHeroSearch] = useState('');
   const navigate = useNavigate();
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['events', 'home-upcoming'],
     queryFn: () =>
       eventsApi.list({
@@ -68,6 +69,8 @@ export function HomePage() {
         limit: 9,
       }),
   });
+
+  const errorInfo = isError ? classifyApiError(error) : null;
 
   const events = data?.events ?? [];
   const heroSpotlight = events[0];
@@ -228,15 +231,20 @@ export function HomePage() {
               <EventCardSkeleton />
               <EventCardSkeleton />
             </div>
-          ) : isError ? (
+          ) : isError && errorInfo ? (
             <EmptyState
               icon={<Compass className="h-6 w-6" />}
-              title="Unable to load featured events"
-              description="Make sure the VYBE API server is running and connected to PostgreSQL."
+              title={errorInfo.title}
+              description={errorInfo.message}
               action={
-                <Link to="/events">
-                  <Button variant="secondary">Open Event Explorer</Button>
-                </Link>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button variant="primary" onClick={() => refetch()}>
+                    Retry
+                  </Button>
+                  <Link to="/events">
+                    <Button variant="secondary">Open Event Explorer</Button>
+                  </Link>
+                </div>
               }
             />
           ) : (

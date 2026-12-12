@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { classifyApiError } from '../api/client';
 import { eventsApi } from '../api/events';
 import { EventCard } from '../components/events/EventCard';
 import { Button } from '../components/ui/Button';
@@ -58,11 +59,13 @@ export function EventsExplorerPage() {
     limit: 9,
   };
 
-  const { data, isLoading, isError, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['events', 'explorer', queryFilters],
     queryFn: () => eventsApi.list(queryFilters),
     placeholderData: (previous) => previous,
   });
+
+  const errorInfo = isError ? classifyApiError(error) : null;
 
   const handleClearFilters = () => {
     setQ('');
@@ -284,11 +287,11 @@ export function EventsExplorerPage() {
               <EventCardSkeleton key={i} />
             ))}
           </div>
-        ) : isError ? (
+        ) : isError && errorInfo ? (
           <EmptyState
             icon={<Compass className="h-6 w-6" />}
-            title="Failed to load events"
-            description="We could not reach the VYBE events service. Please retry."
+            title={errorInfo.title}
+            description={errorInfo.message}
             action={
               <Button variant="secondary" onClick={() => refetch()}>
                 Try Again

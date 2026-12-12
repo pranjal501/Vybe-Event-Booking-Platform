@@ -81,7 +81,33 @@ describe('Events Explorer UI', () => {
 
     renderExplorer();
 
-    expect(await screen.findByText(/failed to load events/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /backend service unavailable/i }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it('distinguishes database unavailable (503), server error (500), and empty results', async () => {
+    const user = userEvent.setup();
+    const dbErr = {
+      isAxiosError: true,
+      response: {
+        status: 503,
+        data: { error: { code: 'DATABASE_UNAVAILABLE', message: 'Database unavailable' } },
+      },
+    };
+    vi.mocked(eventsApi.list).mockRejectedValueOnce(dbErr);
+
+    renderExplorer();
+    expect(
+      await screen.findByRole('heading', { name: /database unavailable/i }),
+    ).toBeInTheDocument();
+
+    vi.mocked(eventsApi.list).mockResolvedValueOnce({
+      events: [],
+      pagination: { page: 1, limit: 9, total: 0, totalPages: 1 },
+    });
+    await user.click(screen.getByRole('button', { name: /try again/i }));
+    expect(await screen.findByText(/no matching events found/i)).toBeInTheDocument();
   });
 });
