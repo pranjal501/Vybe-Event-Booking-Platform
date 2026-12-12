@@ -87,7 +87,7 @@ export function SystemHealthModule() {
               {data.environment.nodeEnv} · {data.environment.nodeVersion}
             </div>
             <div className="text-[#A4A6AE]">
-              Mail: {data.environment.emailProvider} ({data.environment.smtpConfigured ? 'ready' : 'dev/off'})
+              Currency: {data.environment.currency ?? 'INR'} (₹) · Port {data.environment.port}
             </div>
           </div>
         </div>

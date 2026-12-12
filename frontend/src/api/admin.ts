@@ -1,6 +1,9 @@
 import {
   AdminAnalyticsRange,
   AdminAnalyticsResponse,
+  AdminApiMetricsResponse,
+  AdminApiRoutesResponse,
+  AdminDatabaseHealth,
   AdminSystemHealth,
   AdminUserDetails,
   AdminUserSummary,
@@ -30,6 +33,21 @@ export const adminApi = {
     return data.data;
   },
 
+  async getDatabaseHealth() {
+    const { data } = await apiClient.get<ApiEnvelope<AdminDatabaseHealth>>('/admin/database-health');
+    return data.data;
+  },
+
+  async getApiRoutes() {
+    const { data } = await apiClient.get<ApiEnvelope<AdminApiRoutesResponse>>('/admin/api-routes');
+    return data.data;
+  },
+
+  async getApiMetrics() {
+    const { data } = await apiClient.get<ApiEnvelope<AdminApiMetricsResponse>>('/admin/api-metrics');
+    return data.data;
+  },
+
   async listActivityLogs(params: {
     q?: string;
     actionType?: string;
@@ -50,7 +68,6 @@ export const adminApi = {
   async listUsers(params: {
     q?: string;
     role?: string;
-    emailVerified?: string;
     status?: string;
     page?: number;
     limit?: number;

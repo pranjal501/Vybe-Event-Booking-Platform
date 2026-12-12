@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Lock, Mail, MailCheck, RefreshCw, User } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { authApi } from '../api/auth';
 import { getApiErrorMessage } from '../api/client';
 import { Button } from '../components/ui/Button';
 import { VybeLogo } from '../components/ui/VybeLogo';
 import { useAuth } from '../context/AuthContext';
-import { EmailVerificationDelivery } from '../types';
 
 const registerSchema = z
   .object({
@@ -36,22 +34,11 @@ const registerSchema = z
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export function RegisterPage() {
-  const { register: registerUser, logout } = useAuth();
+  const { register: registerUser } = useAuth();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
-  const [deliveryInfo, setDeliveryInfo] = useState<EmailVerificationDelivery | null>(null);
-  const [cooldown, setCooldown] = useState(0);
-  const [resending, setResending] = useState(false);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = window.setInterval(() => {
-      setCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [cooldown]);
 
   const {
     register,
@@ -64,119 +51,15 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError(null);
     try {
-      const result = await registerUser(values.name, values.email, values.password);
-      setRegisteredEmail(result.user.email);
-      setDeliveryInfo(result.emailVerification ?? null);
-      setCooldown(60);
-      toast.success('Account created! Please verify your email address.');
+      const user = await registerUser(values.name, values.email, values.password);
+      toast.success(`Welcome to VYBE, ${user.name}!`);
+      navigate('/events', { replace: true });
     } catch (error) {
       const msg = getApiErrorMessage(error, 'Registration failed');
       setServerError(msg);
       toast.error(msg);
     }
   };
-
-  const handleResend = async () => {
-    if (!registeredEmail || cooldown > 0) return;
-    setResending(true);
-    try {
-      const res = await authApi.resendVerification(registeredEmail);
-      setDeliveryInfo({
-        required: true,
-        emailDelivered: res.emailDelivered,
-        provider: res.provider as EmailVerificationDelivery['provider'],
-        previewUrl: res.previewUrl,
-        error: res.error,
-      });
-      setCooldown(60);
-      toast.success(res.message);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Could not resend verification email'));
-    } finally {
-      setResending(false);
-    }
-  };
-
-  if (registeredEmail) {
-    return (
-      <div className="mx-auto flex min-h-[calc(100vh-14rem)] max-w-lg items-center px-4 py-12">
-        <div className="w-full rounded-3xl bg-[#181A20] vybe-border p-7 sm:p-9 shadow-elevated space-y-6">
-          <VybeLogo compact />
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D6FF62]/15 text-[#D6FF62]">
-            <MailCheck className="h-6 w-6" />
-          </div>
-
-          <div className="space-y-2">
-            <h1 className="font-display text-2xl font-extrabold text-[#F5F5F2]">
-              You&apos;re almost there. Verify your email to unlock your VYBE account.
-            </h1>
-            <p className="text-sm leading-relaxed text-[#A4A6AE]">
-              We registered <span className="font-semibold text-[#F5F5F2]">{registeredEmail}</span>.
-              Check your inbox for a verification link before booking tickets.
-            </p>
-          </div>
-
-          {deliveryInfo && !deliveryInfo.emailDelivered && (
-            <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-xs leading-relaxed text-amber-200">
-              <strong className="block text-amber-100">SMTP Delivery Status</strong>
-              {deliveryInfo.error ||
-                'Email delivery is not configured in this local environment.'}
-            </div>
-          )}
-
-          {deliveryInfo?.previewUrl && (
-            <div className="rounded-2xl bg-[#B9A5FF]/10 border border-[#B9A5FF]/30 p-4 text-xs space-y-1.5">
-              <p className="font-semibold text-[#B9A5FF]">Development Mail Preview Available</p>
-              <a
-                href={deliveryInfo.previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="underline text-[#F5F5F2] break-all"
-              >
-                {deliveryInfo.previewUrl}
-              </a>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              type="button"
-              variant="primary"
-              loading={resending}
-              disabled={cooldown > 0}
-              onClick={handleResend}
-              className="flex-1"
-            >
-              <RefreshCw className="h-4 w-4" />
-              {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Verification'}
-            </Button>
-            <Link to="/events" className="flex-1">
-              <Button variant="secondary" className="w-full">
-                Browse Events
-              </Button>
-            </Link>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-[#A4A6AE]">
-            <button
-              type="button"
-              onClick={() => {
-                logout();
-                setRegisteredEmail(null);
-              }}
-              className="hover:text-[#F5F5F2] underline"
-            >
-              Use a different email
-            </button>
-            <Link to="/login" className="text-[#D6FF62] font-medium hover:underline">
-              Proceed to Sign in
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-14rem)] max-w-md items-center px-4 py-12">

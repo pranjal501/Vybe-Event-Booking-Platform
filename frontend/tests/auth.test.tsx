@@ -79,7 +79,6 @@ describe('Authentication UI', () => {
         name: 'Riya Kapoor',
         email: 'user@vybe.com',
         role: 'USER',
-        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
     });
@@ -89,7 +88,6 @@ describe('Authentication UI', () => {
         name: 'Riya Kapoor',
         email: 'user@vybe.com',
         role: 'USER',
-        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
       stats: { totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 },
@@ -102,7 +100,7 @@ describe('Authentication UI', () => {
     });
   });
 
-  it('shows email verification notice after successful registration', async () => {
+  it('registers a user cleanly and redirects to events explorer without email verification gating', async () => {
     const user = userEvent.setup();
     vi.mocked(authApi.register).mockResolvedValueOnce({
       token: 'reg-jwt',
@@ -111,15 +109,18 @@ describe('Authentication UI', () => {
         name: 'Ananya Sharma',
         email: 'ananya@vybe.test',
         role: 'USER',
-        emailVerified: false,
         createdAt: new Date().toISOString(),
       },
-      emailVerification: {
-        required: true,
-        emailDelivered: false,
-        provider: 'unconfigured',
-        error: 'SMTP is not configured.',
+    });
+    vi.mocked(authApi.me).mockResolvedValueOnce({
+      user: {
+        id: 'u2',
+        name: 'Ananya Sharma',
+        email: 'ananya@vybe.test',
+        role: 'USER',
+        createdAt: new Date().toISOString(),
       },
+      stats: { totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 },
     });
 
     renderWithProviders('/register');
@@ -130,9 +131,6 @@ describe('Authentication UI', () => {
     await user.type(screen.getByLabelText(/^confirm password$/i), 'VybePass123!');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
-    expect(
-      await screen.findByText(/verify your email to unlock your vybe account/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText('ananya@vybe.test')).toBeInTheDocument();
+    expect(await screen.findByText('Events Page')).toBeInTheDocument();
   });
 });

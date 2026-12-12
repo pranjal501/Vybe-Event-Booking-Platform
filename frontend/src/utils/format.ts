@@ -1,10 +1,11 @@
 export function formatCurrency(amount: string | number): string {
   const num = typeof amount === 'string' ? Number(amount) : amount;
-  if (!Number.isFinite(num)) return '$0.00';
-  return new Intl.NumberFormat('en-US', {
+  if (!Number.isFinite(num)) return '₹0';
+  const hasFraction = Math.abs(num % 1) > 1e-6;
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
+    currency: 'INR',
+    minimumFractionDigits: hasFraction ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(num);
 }

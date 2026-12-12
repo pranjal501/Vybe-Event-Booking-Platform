@@ -18,7 +18,6 @@ export function UsersModule() {
 
   const [q, setQ] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
-  const [verifiedFilter, setVerifiedFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [page, setPage] = useState(1);
 
@@ -32,12 +31,11 @@ export function UsersModule() {
   } | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['admin', 'users', q, roleFilter, verifiedFilter, statusFilter, page],
+    queryKey: ['admin', 'users', q, roleFilter, statusFilter, page],
     queryFn: () =>
       adminApi.listUsers({
         q: q.trim() || undefined,
         role: roleFilter || undefined,
-        emailVerified: verifiedFilter || undefined,
         status: statusFilter || undefined,
         page,
         limit: 15,
@@ -110,20 +108,6 @@ export function UsersModule() {
         </select>
 
         <select
-          value={verifiedFilter}
-          onChange={(e) => {
-            setVerifiedFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by email verification"
-          className="h-10 rounded-xl bg-[#181A20] vybe-border px-3 text-sm text-[#F5F5F2] focus:border-[#D6FF62] focus:outline-none"
-        >
-          <option value="">All Verification States</option>
-          <option value="true">Verified</option>
-          <option value="false">Unverified</option>
-        </select>
-
-        <select
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
@@ -154,7 +138,6 @@ export function UsersModule() {
                 <tr>
                   <th className="px-5 py-3.5">User</th>
                   <th className="px-4 py-3.5">Role</th>
-                  <th className="px-4 py-3.5">Verification</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-4 py-3.5">Bookings</th>
                   <th className="px-4 py-3.5">Registered</th>
@@ -179,11 +162,6 @@ export function UsersModule() {
                       </td>
                       <td className="px-4 py-4">
                         <Badge tone={u.role === 'ADMIN' ? 'lavender' : 'default'}>{u.role}</Badge>
-                      </td>
-                      <td className="px-4 py-4">
-                        <Badge tone={u.emailVerified ? 'lime' : 'neutral'}>
-                          {u.emailVerified ? 'Verified' : 'Unverified'}
-                        </Badge>
                       </td>
                       <td className="px-4 py-4">
                         <Badge tone={u.status === 'ACTIVE' ? 'lime' : 'danger'}>{u.status}</Badge>
@@ -293,11 +271,8 @@ export function UsersModule() {
                 <p className="mt-0.5 font-mono text-[#B9A5FF]">{userDetail.user.id}</p>
               </div>
               <div>
-                <span className="text-[#A4A6AE]">Verification / Status</span>
+                <span className="text-[#A4A6AE]">Account Status</span>
                 <div className="mt-1 flex gap-2">
-                  <Badge tone={userDetail.user.emailVerified ? 'lime' : 'neutral'}>
-                    {userDetail.user.emailVerified ? 'Verified' : 'Unverified'}
-                  </Badge>
                   <Badge tone={userDetail.user.status === 'ACTIVE' ? 'lime' : 'danger'}>
                     {userDetail.user.status}
                   </Badge>

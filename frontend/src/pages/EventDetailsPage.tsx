@@ -16,7 +16,6 @@ import {
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { bookingsApi } from '../api/bookings';
-import { authApi } from '../api/auth';
 import { classifyApiError, getApiErrorMessage } from '../api/client';
 import { eventsApi } from '../api/events';
 import { Badge } from '../components/ui/Badge';
@@ -33,14 +32,13 @@ import {
 
 export function EventDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { user, isAuthenticated, refreshProfile } = useAuth();
+  const { isAuthenticated, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
   const [tickets, setTickets] = useState(1);
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
-  const [resendingVerify, setResendingVerify] = useState(false);
 
   const {
     data: event,
@@ -344,35 +342,6 @@ export function EventDetailsPage() {
                     <p className="text-center text-xs text-[#A4A6AE]">
                       You must be signed in to complete a seat reservation.
                     </p>
-                  </div>
-                ) : user && !user.emailVerified ? (
-                  <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-3">
-                    <p className="text-xs font-semibold text-amber-200">
-                      Email Verification Required
-                    </p>
-                    <p className="text-xs text-[#A4A6AE]">
-                      Verify <span className="text-[#F5F5F2]">{user.email}</span> before reserving
-                      seats.
-                    </p>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={resendingVerify}
-                      onClick={async () => {
-                        setResendingVerify(true);
-                        try {
-                          const res = await authApi.resendVerification(user.email);
-                          toast.success(res.message);
-                        } catch (error) {
-                          toast.error(getApiErrorMessage(error));
-                        } finally {
-                          setResendingVerify(false);
-                        }
-                      }}
-                      className="w-full"
-                    >
-                      Resend Verification Email
-                    </Button>
                   </div>
                 ) : (
                   <Button

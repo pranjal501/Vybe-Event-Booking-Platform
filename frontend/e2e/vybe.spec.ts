@@ -4,7 +4,7 @@ test.describe('VYBE End-to-End Platform Flows', () => {
   const uniqueEmail = `e2e-${Date.now()}@vybe.test`;
   const testPassword = 'VybeUser2026!';
 
-  test('registration renders email verification notice and verify-email handles invalid links', async ({
+  test('registration logs user in immediately without email verification and displays INR prices', async ({
     page,
   }) => {
     await page.goto('/register');
@@ -14,16 +14,12 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await page.getByLabel(/^confirm password$/i).fill(testPassword);
     await page.getByRole('button', { name: /create account/i }).click();
 
-    await expect(
-      page.getByText(/verify your email to unlock your vybe account/i),
-    ).toBeVisible();
-    await expect(page.getByText(uniqueEmail)).toBeVisible();
-
-    await page.goto('/verify-email?token=invalid-e2e-token-12345');
-    await expect(page.getByRole('heading', { name: /invalid verification link/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/events/);
+    await expect(page.getByText(/discover upcoming experiences/i)).toBeVisible();
+    await expect(page.locator('text=/₹[0-9,]+/').first()).toBeVisible();
   });
 
-  test('verified consumer journey: login, browse, search, book, view bookings, and cancel', async ({
+  test('consumer journey: login, browse, search, book in INR, view bookings, and cancel', async ({
     page,
   }) => {
     await page.goto('/');
@@ -46,14 +42,16 @@ test.describe('VYBE End-to-End Platform Flows', () => {
       page.getByRole('heading', { name: /Nocturne Spatial Audio Live/i }),
     ).toBeVisible();
 
-    // Open Event Details & Book 2 Tickets
+    // Open Event Details & Book 2 Tickets in INR
     await page.getByRole('link', { name: /view details/i }).first().click();
     await expect(page).toHaveURL(/\/events\/.+/);
+    await expect(page.locator('text=/₹1,499/').first()).toBeVisible();
 
     const seatsBadgeBefore = await page.locator('text=/\\d+ \\/ \\d+/').first().textContent();
     const initialAvailable = parseInt((seatsBadgeBefore || '0').split('/')[0].trim(), 10);
 
     await page.getByRole('button', { name: /increase ticket quantity/i }).click();
+    await expect(page.locator('text=/₹2,998/').first()).toBeVisible();
     await page.getByRole('button', { name: /book 2 tickets/i }).click();
 
     await expect(page.getByText(/booking confirmed!/i)).toBeVisible();
@@ -76,7 +74,9 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await expect(page.getByText('CANCELLED').first()).toBeVisible();
   });
 
-  test('admin control center: all modules, event CRUD, and add seats', async ({ page }) => {
+  test('admin control center: all 9 modules, event CRUD in INR, and add seats', async ({
+    page,
+  }) => {
     const suffix = Date.now().toString().slice(-5);
     const code = `VYBE-E2E-${suffix}`;
     const eventName = `E2E Neon Quartet ${suffix}`;
@@ -90,7 +90,7 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await expect(page).toHaveURL(/\/admin\/control-center/);
     await expect(page.getByText(/VYBE Operations/i)).toBeVisible();
 
-    // Navigate to Event Management & Create Event
+    // Navigate to Event Management & Create Event in INR
     await page.getByRole('button', { name: /Event Management/i }).click();
     await page.getByRole('button', { name: /add event/i }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -98,14 +98,15 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await page.getByLabel(/event name/i).fill(eventName);
     await page.getByLabel(/unique event code/i).fill(code);
     await page.getByLabel(/^venue$/i).fill('Blue Frog Studio, Pune');
-    await page.getByLabel(/price \(usd\)/i).fill('120');
+    await page.getByLabel(/price \(inr ₹\)/i).fill('1899');
     await page.getByLabel(/total seats/i).fill('80');
     await page
       .getByLabel(/description/i)
-      .fill('An automated end-to-end verified live showcase event.');
+      .fill('An automated end-to-end verified live showcase event in INR.');
     await page.getByRole('button', { name: /create event/i }).click();
 
     await expect(page.getByText(eventName, { exact: true })).toBeVisible();
+    await expect(page.locator('tr', { hasText: eventName })).toContainText('₹1,899');
 
     // Update Event
     await page.getByRole('button', { name: `Edit ${eventName}` }).click();
@@ -120,7 +121,7 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await page.getByRole('button', { name: /^add seats$/i }).click();
     await expect(row).toContainText('100 / 100');
 
-    // Visit other Control Center Modules
+    // Visit other Control Center Modules (all 9 modules)
     await page.getByRole('button', { name: /User Management/i }).click();
     await expect(page.getByText('admin@vybe.com')).toBeVisible();
 
@@ -130,10 +131,18 @@ test.describe('VYBE End-to-End Platform Flows', () => {
     await page.getByRole('button', { name: /Revenue & Analytics/i }).click();
     await expect(page.getByText(/Financial & Conversion Analytics/i)).toBeVisible();
 
-    await page.getByRole('button', { name: /System Health/i }).click();
+    await page.getByRole('button', { name: /Database Management/i }).click();
+    await expect(page.getByText(/PostgreSQL Database Management/i)).toBeVisible();
+    await expect(page.getByText('vybe', { exact: true }).first()).toBeVisible();
+
+    await page.getByRole('button', { name: /API Management/i }).click();
+    await expect(page.getByText(/API Registry & Traffic Metrics/i)).toBeVisible();
+    await expect(page.getByText('/api/admin/database-health').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /System Monitoring/i }).click();
     await expect(page.getByText(/System Health & Live Activity/i)).toBeVisible();
 
-    await page.getByRole('button', { name: /Activity Logs/i }).click();
+    await page.getByRole('button', { name: /Audit Logs/i }).click();
     await expect(page.locator('table').getByText('EVENT_CREATED').first()).toBeVisible();
   });
 

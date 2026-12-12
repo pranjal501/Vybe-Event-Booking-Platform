@@ -53,12 +53,11 @@ Authentication: `Authorization: Bearer <JWT>`
 
 ---
 
-## 2. Authentication & Email Verification
+## 2. Authentication
 - **`POST /api/auth/register`**
-  - Body: `{ name: string, email: string, password: string }` (`role` is ignored; always `USER`, `emailVerified: false`).
+  - Body: `{ name: string, email: string, password: string }` (`role` is ignored; always `USER`).
   - Password rules: min 8 chars, at least 1 uppercase, 1 lowercase, 1 number.
-  - Creates a 24h SHA-256 hashed verification token in `email_verification_tokens` and dispatches verification email via Nodemailer (or returns clear SMTP status in development).
-  - Returns `201` with `{ user, token, emailVerification: { required, emailDelivered, provider, previewUrl } }`.
+  - Returns `201` with `{ user, token }` so newly registered members can browse and book INR tickets immediately.
   - Duplicate email -> `409 Conflict`.
 - **`POST /api/auth/login`**
   - Body: `{ email: string, password: string }`.
@@ -66,12 +65,6 @@ Authentication: `Authorization: Bearer <JWT>`
   - Invalid credentials -> `401 Unauthorized`; suspended account -> `403 ACCOUNT_SUSPENDED`.
 - **`GET /api/auth/me`** *(Authenticated)*
   - Returns `200` with current user profile + booking stats (`totalBookings`, `totalTicketsBooked`, `upcomingBookings`).
-- **`POST /api/auth/verify-email`**
-  - Body: `{ token: string }`.
-  - Hashes token with SHA-256, checks expiration and single-use, sets `emailVerified = true` and `emailVerifiedAt`.
-- **`POST /api/auth/resend-verification`** *(Rate-limited)*
-  - Body: `{ email: string }`.
-  - Invalidates prior unused tokens, creates a new hashed token, sends email if unverified, and returns a generic `200` response without leaking account existence.
 
 ---
 
@@ -84,7 +77,7 @@ Authentication: `Authorization: Bearer <JWT>`
 - **`GET /api/events/:id`** *(Public)*
   - Returns `200` with event details or `404`.
 - **`POST /api/events`** *(Admin only)*
-  - Body: `{ eventCode, name, venue, category, description, eventDateTime, ticketPrice, totalSeats, imageUrl }`.
+  - Body: `{ eventCode, name, venue, category, description, eventDateTime, ticketPrice, totalSeats, imageUrl }` (`ticketPrice` is denominated in **INR / ₹**).
   - Sets `availableSeats = totalSeats`.
   - Duplicate `eventCode` -> `409 Conflict`.
 - **`PUT /api/events/:id`** *(Admin only)*
@@ -114,17 +107,25 @@ Authentication: `Authorization: Bearer <JWT>`
 ---
 
 ## 5. Admin Control Center Endpoints *(Admin Only)*
+All monetary fields returned by admin endpoints (`ticketPrice`, `totalPrice`, `confirmedRevenue`, `averageBookingValue`, `revenue`) represent **Indian Rupees (INR)**.
+
 - **`GET /api/admin/dashboard`**
-  - Returns summary counters: `totalEvents`, `upcomingEvents`, `totalBookings`, `confirmedBookings`, `confirmedTickets`, `cancelledBookings`, `confirmedRevenue`.
+  - Returns summary counters: `totalEvents`, `upcomingEvents`, `totalBookings`, `confirmedBookings`, `confirmedTickets`, `cancelledBookings`, `confirmedRevenue` (INR).
 - **`GET /api/admin/analytics?range=7d|30d|90d|all`**
-  - Returns full Control Center overview KPIs (`totalUsers`, `verifiedUsers`, `unverifiedUsers`, `suspendedUsers`, `totalEvents`, `upcomingEvents`, `completedEvents`, `totalBookings`, `confirmedBookings`, `cancelledBookings`, `totalTicketsSold`, `availableSeats`, `confirmedRevenue`, `averageBookingValue`, `confirmationRate`) plus time-series, category, status, and top-event chart arrays.
+  - Returns `currency: "INR"`, Control Center overview KPIs (`totalUsers`, `suspendedUsers`, `totalEvents`, `upcomingEvents`, `completedEvents`, `totalBookings`, `confirmedBookings`, `cancelledBookings`, `totalTicketsSold`, `availableSeats`, `confirmedRevenue`, `averageBookingValue`, `confirmationRate`) plus time-series, category, status, and top-event chart arrays.
+- **`GET /api/admin/database-health`**
+  - Returns safe PostgreSQL connection status, sanitized database name, query latency (`latencyMs`), live table counts (`users`, `events`, `bookings`, `auditLogs`), Prisma migration history (`_prisma_migrations`), and recent 5xx/database errors (never exposes passwords or `DATABASE_URL`).
+- **`GET /api/admin/api-routes`**
+  - Returns catalog of all registered Express routes (`method`, `path`, `description`, `authRequired`, `adminOnly`, `category`).
+- **`GET /api/admin/api-metrics`**
+  - Returns in-process observed request counts, average endpoint latency, error rate, and recent 4xx/5xx API errors.
 - **`GET /api/admin/system-health`**
-  - Returns `apiStatus`, `database` (`status`, `latencyMs`), `uptimeSeconds`, `version`, `serverTime`, safe `environment` metadata, `recentErrors`, and `recentActivity`.
+  - Returns `apiStatus`, `database` (`status`, `latencyMs`), `uptimeSeconds`, `version`, `serverTime`, safe `environment` metadata (`currency: "INR"`), `recentErrors`, and `recentActivity`.
 - **`GET /api/admin/activity-logs`**
   - Query params: `q`, `actionType`, `targetEntity`, `page`, `limit`.
   - Returns paginated append-only audit logs with `adminUser` summary.
 - **`GET /api/admin/users`**
-  - Query params: `q`, `role`, `emailVerified`, `status`, `page`, `limit`.
+  - Query params: `q`, `role`, `status`, `page`, `limit`.
   - Returns paginated users with `totalBookings` (never `passwordHash`).
 - **`GET /api/admin/users/:id`**
   - Returns user profile and full booking history.

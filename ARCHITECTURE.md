@@ -45,10 +45,12 @@ vybe/
 │   │   │   └── validate.middleware.ts
 │   │   ├── repositories/
 │   │   ├── routes/
-│   │   ├── services/
+│   │   ├── services/        # Business rules, Decimal INR math, FOR UPDATE tx, analytics, audits
 │   │   ├── types/
 │   │   ├── utils/
+│   │   │   ├── apiMetricsStore.ts
 │   │   │   ├── AppError.ts
+│   │   │   ├── errorLogStore.ts
 │   │   │   ├── jwt.ts
 │   │   │   └── password.ts
 │   │   ├── validators/
@@ -60,7 +62,9 @@ vybe/
 │   │   ├── events.test.ts
 │   │   ├── bookings.test.ts
 │   │   ├── concurrency.test.ts
-│   │   └── admin.test.ts
+│   │   ├── admin.test.ts
+│   │   ├── adminControlCenter.test.ts
+│   │   └── health.test.ts
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vitest.config.ts
@@ -167,8 +171,8 @@ When two users race for the last remaining seats (e.g., 5 seats left, User A req
 4. Transaction 1 sees 5 seats, decrements to 1, creates booking with `totalPrice = Decimal(ticketPrice).mul(4)`, and commits.
 5. Transaction 2 resumes, reads the updated committed state (`1` seat remaining), rejects with `409 Conflict` (`Insufficient seats available`), and rolls back cleanly.
 
-### Exact Monetary Arithmetic
-- All prices and totals are persisted as `DECIMAL(10,2)` in PostgreSQL and manipulated using `Prisma.Decimal` (`decimal.js`) in TypeScript—never IEEE-754 floating-point math.
+### Exact Monetary Arithmetic (INR)
+- All ticket prices, booking totals, and admin analytics are stored in **Indian Rupees (INR)** as `DECIMAL(10,2)` in PostgreSQL and manipulated using `Prisma.Decimal` (`decimal.js`) in TypeScript—never IEEE-754 floating-point math. Frontend rendering uses `formatCurrency()` (`Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`).
 
 ---
 

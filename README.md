@@ -8,8 +8,8 @@ A production-quality, full-stack **Event Ticket Booking Platform** built with Re
 
 VYBE delivers two cohesive experiences on top of a single transactional PostgreSQL core:
 
-1. **Consumer Discovery & Booking Experience**: Editorial landing showcase, backend-powered event explorer (search by name/venue, filter by category, date window, and price bounds, sort, paginate), rich event details with live seat availability, instant ticket reservations, personal pass management (`My Bookings`) with owner-only pre-event cancellations, and user profile statistics.
-2. **Administrator Operations Console**: Isolated `/admin` workspace featuring real-time overview KPIs (total events, upcoming events, bookings, confirmed tickets, cancelled bookings, confirmed revenue), full event CRUD with unique `eventCode` enforcement, incremental seat allocation, and filterable cross-platform booking management.
+1. **Consumer Discovery & Booking Experience**: Editorial landing showcase, backend-powered event explorer (search by name/venue, filter by category, date window, and **INR** price bounds, sort, paginate), rich event details with live seat availability, instant ticket reservations, personal pass management (`My Bookings`) with owner-only pre-event cancellations, and user profile statistics.
+2. **Backend Admin Control Center (`/admin/control-center`)**: Isolated 9-module administration suite featuring Overview KPIs & charts (`INR` / `₹`), User Management (search, role updates with last-admin protection, suspend/reactivate), Event Management (CRUD, unique `eventCode`, INR ticket pricing, `+ Seats`), Booking Management, Revenue & Financial Analytics (`₹`), Database Management (PostgreSQL connectivity, latency, table counts, Prisma migrations), API Management (route registry & live traffic/error metrics), System Monitoring, and append-only Audit Logs.
 
 ---
 
@@ -17,7 +17,7 @@ VYBE delivers two cohesive experiences on top of a single transactional PostgreS
 
 - **Dark Editorial Design System**: Custom `#101114` / `#181A20` / `#20232B` surface hierarchy paired with `#D6FF62` electric lime and `#B9A5FF` soft lavender accents, `Manrope` display headlines, `DM Sans` UI typography, and `JetBrains Mono` tabular figures.
 - **Transactional Concurrency Safety**: Booking and cancellation operations acquire PostgreSQL row-level locks (`SELECT ... FOR UPDATE`) inside `prisma.$transaction`, ensuring simultaneous buyers racing for the last seats can never oversell inventory.
-- **Exact Financial Arithmetic**: Ticket prices and booking totals use `DECIMAL(10, 2)` in PostgreSQL and `Prisma.Decimal` in application services—never IEEE-754 floating-point math. Historical booking totals remain immutable even if an event's price is later updated.
+- **Exact Monetary Accounting (INR / ₹)**: All ticket prices, booking totals, and admin revenue analytics use **Indian Rupees (`INR`, `₹`)** formatted via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`, stored as `DECIMAL(10, 2)` in PostgreSQL, and calculated with `Prisma.Decimal` in application services—never IEEE-754 floating-point math. Historical booking totals remain immutable even if an event's price is later updated.
 - **Security Hardening**: `bcrypt` password hashing, JWT authentication, backend-enforced RBAC (`USER` vs `ADMIN`), Zod input validation on every endpoint, parameterized Prisma queries, Helmet security headers, strict CORS allowlisting, and auth rate limiting.
 - **Automated Testing (TDD)**: Built Red → Green → Refactor with real PostgreSQL integration/concurrency tests, React Testing Library component tests, and Playwright end-to-end tests.
 
@@ -157,9 +157,16 @@ Database-level SQL constraints in [migration.sql](./backend/prisma/migrations/20
 | `GET` | `/api/bookings/me` | Authenticated | List current user's bookings |
 | `POST` | `/api/bookings/:id/cancel` | Owner | Cancel confirmed booking before event start |
 | `GET` | `/api/bookings` | Admin | List/filter all bookings across users & events |
-| `GET` | `/api/admin/dashboard` | Admin | Overview metrics and confirmed decimal revenue |
+| `GET` | `/api/admin/dashboard` | Admin | Legacy admin KPI summary with INR revenue |
+| `GET` | `/api/admin/analytics` | Admin | Control Center overview, charts & INR revenue analytics |
+| `GET` | `/api/admin/users` | Admin | Search/filter users and manage roles/status |
+| `GET` | `/api/admin/database-health` | Admin | PostgreSQL health, latency, table counts & migrations |
+| `GET` | `/api/admin/api-routes` | Admin | Registered Express API endpoint catalog |
+| `GET` | `/api/admin/api-metrics` | Admin | Live API request counts, latency & recent errors |
+| `GET` | `/api/admin/system-health` | Admin | Runtime health, uptime, activity stream & error log |
+| `GET` | `/api/admin/activity-logs` | Admin | Paginated append-only administrator audit log |
 
-Full request/response contracts are documented in [API_DOCUMENTATION.md](./API_DOCUMENTATION.md).
+Full request/response contracts are documented in [API_DOCUMENTATION.md](./API_DOCUMENTATION.md). For Windows local PostgreSQL 19 configuration, see [MANUAL_SETUP.md](./MANUAL_SETUP.md) or launch directly with [scripts/start-dev.ps1](./scripts/start-dev.ps1).
 
 ---
 
@@ -265,21 +272,21 @@ npm run build
 
 | Suite | Environment | Result | Notes |
 | --- | --- | --- | --- |
-| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL (`127.0.0.1:5434`) | **8 files, 43/43 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health/Root/CORS/DB 503 (6), Email Verification (7), Admin Control Center (4) |
-| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **83.52% Stmts / 83.52% Lines / 96.62% Funcs** | `services`: 90.6%, `repositories`: 89.93%, `controllers`: 87.91%, `utils`: 96%, `validators`: 99.19% |
-| **Frontend Component & UI** (`frontend/tests/*.test.tsx`) | Vitest + React Testing Library + JSDOM | **5 files, 15/15 passed** | Auth & registration notice, Explorer filters/error states, Booking & verification gate, Verify Email page, Admin Control Center guard & overview |
-| **End-to-End Browser Suite** (`frontend/e2e/vybe.spec.ts`) | Playwright Chromium against live Vite + Express + PostgreSQL 19 | **4/4 passed** | Registration notice & invalid verify link, Consumer login/search/book/cancel, Admin Control Center all 7 modules + CRUD, Mobile overflow check |
+| **Backend Integration & Concurrency** (`backend/tests/*.test.ts`) | Real PostgreSQL 19 (`127.0.0.1:5432`) | **7 files, 37/37 passed** | Auth (8), Events (6), Bookings & Rules (7), Concurrency (2), Admin (3), Health/Root/CORS/DB 503 (6), Admin Control Center + DB/API Health (5) |
+| **Backend Code Coverage** (`vitest --coverage`) | `@vitest/coverage-v8` | **85.32% Stmts / 85.32% Lines / 96.59% Funcs** | `services`: 90.29%, `repositories`: 89.82%, `controllers`: 86.62%, `utils`: 97.24%, `validators`: 99.11% |
+| **Frontend Component & UI** (`frontend/tests/*.test.tsx`) | Vitest + React Testing Library + JSDOM | **5 files, 14/14 passed** | INR currency formatter (`format.test.ts`), Auth & Registration, Explorer INR filters/error states, Booking INR totals & cancel modal, Admin Control Center guard & overview |
+| **End-to-End Browser Suite** (`frontend/e2e/vybe.spec.ts`) | Playwright Chromium against live Vite + Express + PostgreSQL 19 | **4/4 passed** | Immediate registration + INR browsing, Consumer login/search/INR book/cancel, Admin Control Center all 9 modules + INR CRUD, Mobile overflow check |
 | **Typecheck, Lint & Production Build** | `tsc`, `eslint`, `vite build` | **0 errors** | Both `backend` and `frontend` pass cleanly |
 
 ---
 
 ## Screenshots (Live Running Application)
 
-| Home Hero | Event Explorer |
+| Home Hero | Event Explorer (INR) |
 | --- | --- |
 | ![VYBE Home Hero](./docs/screenshots/01-home-hero.png) | ![VYBE Event Explorer](./docs/screenshots/02-events-explorer.png) |
 
-| Event Details & Booking | My Bookings |
+| Event Details & INR Booking | My Bookings |
 | --- | --- |
 | ![VYBE Event Details](./docs/screenshots/03-event-details.png) | ![VYBE My Bookings](./docs/screenshots/04-my-bookings.png) |
 
@@ -291,13 +298,13 @@ npm run build
 | --- | --- |
 | ![VYBE Admin Events](./docs/screenshots/08-admin-events.png) | ![VYBE Admin Bookings](./docs/screenshots/09-admin-bookings.png) |
 
-| Revenue & Analytics | Email Verification & Registration |
+| Revenue & Analytics (₹) | Database Management |
 | --- | --- |
-| ![VYBE Admin Analytics](./docs/screenshots/10-admin-analytics.png) | ![VYBE Email Verification Notice](./docs/screenshots/12-registration-verify-notice.png) |
+| ![VYBE Admin Analytics](./docs/screenshots/10-admin-analytics.png) | ![VYBE Database Management](./docs/screenshots/11-admin-database.png) |
 
-| Verify Email Screen | Mobile Responsive View |
+| API Management | Mobile Responsive View |
 | --- | --- |
-| ![VYBE Verify Email](./docs/screenshots/11-verify-email.png) | ![VYBE Mobile Home](./docs/screenshots/06-mobile-home.png) |
+| ![VYBE API Management](./docs/screenshots/12-admin-api.png) | ![VYBE Mobile Home](./docs/screenshots/06-mobile-home.png) |
 
 ---
 

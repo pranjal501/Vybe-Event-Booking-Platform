@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authApi } from '../api/auth';
 import { TOKEN_STORAGE_KEY } from '../api/client';
-import { AuthResponse, User, UserStats } from '../types';
+import { User, UserStats } from '../types';
 
 interface AuthContextValue {
   user: User | null;
@@ -10,7 +10,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string) => Promise<AuthResponse>;
+  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(TOKEN_STORAGE_KEY, result.token);
     setUser(result.user);
     setStats({ totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 });
-    return result;
+    return result.user;
   }, []);
 
   const logout = useCallback(() => {

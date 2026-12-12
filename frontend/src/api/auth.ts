@@ -22,24 +22,4 @@ export const authApi = {
     const { data } = await apiClient.get<ApiEnvelope<{ user: User; stats: UserStats }>>('/auth/me');
     return data.data;
   },
-
-  async verifyEmail(token: string) {
-    const { data } = await apiClient.post<
-      ApiEnvelope<{ user: User; alreadyVerified: boolean }>
-    >('/auth/verify-email', { token });
-    return data.data;
-  },
-
-  async resendVerification(email: string) {
-    const { data } = await apiClient.post<
-      ApiEnvelope<{
-        message: string;
-        emailDelivered: boolean;
-        provider?: string;
-        previewUrl?: string | null;
-        error?: string;
-      }>
-    >('/auth/resend-verification', { email });
-    return data.data;
-  },
 };

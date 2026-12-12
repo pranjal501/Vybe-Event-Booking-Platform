@@ -44,7 +44,7 @@ const mockEvent = {
   category: 'Music',
   description: 'Spatial audio residency.',
   eventDateTime: futureIso,
-  ticketPrice: '50.00',
+  ticketPrice: '1499.00',
   totalSeats: 100,
   availableSeats: 12,
   imageUrl: 'https://example.com/img.jpg',
@@ -79,14 +79,13 @@ describe('Booking & Cancellation UI', () => {
         name: 'Riya Kapoor',
         email: 'user@vybe.com',
         role: 'USER',
-        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
       stats: { totalBookings: 1, totalTicketsBooked: 2, upcomingBookings: 1 },
     });
   });
 
-  it('updates total dynamically and completes ticket booking', async () => {
+  it('updates INR total dynamically and completes ticket booking', async () => {
     const user = userEvent.setup();
     vi.mocked(eventsApi.getById).mockResolvedValue(mockEvent);
     vi.mocked(bookingsApi.book).mockResolvedValue({
@@ -95,7 +94,7 @@ describe('Booking & Cancellation UI', () => {
         userId: 'u1',
         eventId: 'e1',
         tickets: 2,
-        totalPrice: '100.00',
+        totalPrice: '2998.00',
         status: 'CONFIRMED',
         bookedAt: new Date().toISOString(),
         cancelledAt: null,
@@ -110,7 +109,7 @@ describe('Booking & Cancellation UI', () => {
     expect(await screen.findByText('Nocturne Spatial Audio Live')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /increase ticket quantity/i }));
 
-    expect(screen.getAllByText('$100.00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('₹2,998').length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole('button', { name: /book 2 tickets/i }));
 
@@ -125,26 +124,6 @@ describe('Booking & Cancellation UI', () => {
     expect(await screen.findByRole('button', { name: /booking unavailable/i })).toBeDisabled();
   });
 
-  it('gates booking when user email is unverified', async () => {
-    vi.mocked(authApi.me).mockResolvedValueOnce({
-      user: {
-        id: 'u1',
-        name: 'Unverified User',
-        email: 'unverified@vybe.com',
-        role: 'USER',
-        emailVerified: false,
-        createdAt: new Date().toISOString(),
-      },
-      stats: { totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 },
-    });
-    vi.mocked(eventsApi.getById).mockResolvedValue(mockEvent);
-
-    renderAt('/events/e1');
-
-    expect(await screen.findByText(/email verification required/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /resend verification email/i })).toBeInTheDocument();
-  });
-
   it('opens confirmation modal and cancels a booking on My Bookings page', async () => {
     const user = userEvent.setup();
     vi.mocked(bookingsApi.myBookings).mockResolvedValue([
@@ -153,7 +132,7 @@ describe('Booking & Cancellation UI', () => {
         userId: 'u1',
         eventId: 'e1',
         tickets: 2,
-        totalPrice: '100.00',
+        totalPrice: '2998.00',
         status: 'CONFIRMED',
         bookedAt: new Date().toISOString(),
         cancelledAt: null,
@@ -168,7 +147,7 @@ describe('Booking & Cancellation UI', () => {
         userId: 'u1',
         eventId: 'e1',
         tickets: 2,
-        totalPrice: '100.00',
+        totalPrice: '2998.00',
         status: 'CANCELLED',
         bookedAt: new Date().toISOString(),
         cancelledAt: new Date().toISOString(),

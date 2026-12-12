@@ -64,7 +64,6 @@ describe('Admin Control Center Access & Overview', () => {
         name: 'Normal User',
         email: 'user@vybe.com',
         role: 'USER',
-        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
       stats: { totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 },
@@ -82,17 +81,15 @@ describe('Admin Control Center Access & Overview', () => {
         name: 'Admin User',
         email: 'admin@vybe.com',
         role: 'ADMIN',
-        emailVerified: true,
         createdAt: new Date().toISOString(),
       },
       stats: { totalBookings: 0, totalTicketsBooked: 0, upcomingBookings: 0 },
     });
     vi.mocked(adminApi.getAnalytics).mockResolvedValue({
       range: '30d',
+      currency: 'INR',
       overview: {
         totalUsers: 12,
-        verifiedUsers: 10,
-        unverifiedUsers: 2,
         suspendedUsers: 0,
         totalEvents: 16,
         upcomingEvents: 16,
@@ -102,8 +99,8 @@ describe('Admin Control Center Access & Overview', () => {
         cancelledBookings: 1,
         totalTicketsSold: 7,
         availableSeats: 2400,
-        confirmedRevenue: '645.00',
-        averageBookingValue: '215.00',
+        confirmedRevenue: '125000.00',
+        averageBookingValue: '41666.67',
         confirmationRate: 75,
       },
       charts: {
@@ -126,9 +123,11 @@ describe('Admin Control Center Access & Overview', () => {
 
     renderControlCenterGuard();
     expect(await screen.findByText(/VYBE Operations/i)).toBeInTheDocument();
-    expect(await screen.findByText('$645.00')).toBeInTheDocument();
+    expect(await screen.findByText('₹1,25,000')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /User Management/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /System Health/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Activity Logs/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Database Management/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /API Management/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /System Monitoring/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Audit Logs/i })).toBeInTheDocument();
   });
 });

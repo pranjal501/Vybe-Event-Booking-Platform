@@ -1,9 +1,5 @@
-import { useState } from 'react';
 import { CalendarCheck2, Mail, ShieldCheck, Ticket, User as UserIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
-import { authApi } from '../api/auth';
-import { getApiErrorMessage } from '../api/client';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +7,6 @@ import { formatEventDate } from '../utils/format';
 
 export function ProfilePage() {
   const { user, stats, isAdmin } = useAuth();
-  const [resending, setResending] = useState(false);
 
   if (!user) return null;
 
@@ -38,9 +33,6 @@ export function ProfilePage() {
                 <Badge tone={isAdmin ? 'lavender' : 'lime'}>
                   <ShieldCheck className="h-3 w-3" />
                   {user.role}
-                </Badge>
-                <Badge tone={user.emailVerified ? 'lime' : 'danger'}>
-                  {user.emailVerified ? 'Email Verified' : 'Email Unverified'}
                 </Badge>
                 <span className="text-xs text-[#A4A6AE]">
                   Member since {formatEventDate(user.createdAt)}
@@ -71,26 +63,6 @@ export function ProfilePage() {
                 View My Bookings
               </Button>
             </Link>
-            {!user.emailVerified && (
-              <Button
-                variant="secondary"
-                size="md"
-                loading={resending}
-                onClick={async () => {
-                  setResending(true);
-                  try {
-                    const res = await authApi.resendVerification(user.email);
-                    toast.success(res.message);
-                  } catch (error) {
-                    toast.error(getApiErrorMessage(error));
-                  } finally {
-                    setResending(false);
-                  }
-                }}
-              >
-                Resend Verification Email
-              </Button>
-            )}
             {isAdmin && (
               <Link to="/admin/control-center">
                 <Button variant="secondary" size="md">

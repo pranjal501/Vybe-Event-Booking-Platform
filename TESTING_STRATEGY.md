@@ -55,26 +55,27 @@ No in-memory databases (`pg-mem`, `sqlite`, mocked Prisma) are used for backend 
 - Cancellation after event starts rejection (`400`)
 - **Concurrent Booking Race**: 5 seats available, User A requests 4 and User B requests 3 via `Promise.all` -> strictly 1 succeeds (`201`) and 1 fails (`409`), `availableSeats === 1`. Plus multi-request burst test (e.g., 10 concurrent buyers for 4 seats).
 
-### Admin (`backend/tests/admin.test.ts`)
-- Unauthorized access to `/api/admin/dashboard`, `/api/bookings`, `/api/events/:id/add-seats` (`401`/`403`)
+### Admin & Control Center (`backend/tests/admin.test.ts`, `backend/tests/adminControlCenter.test.ts`)
+- Unauthorized access to all `/api/admin/*`, `/api/bookings`, and `/api/events/:id/add-seats` routes (`401`/`403`)
 - Admin adds seats (`200`), invalid/negative/zero/excessive seat counts rejected (`400`)
-- Admin dashboard metrics and exact revenue calculation
+- Admin dashboard & Control Center analytics in INR (`currency: 'INR'`, exact decimal revenue)
+- User management (search, role changes with last-admin protection, suspend/reactivate)
+- Database health (`GET /api/admin/database-health`), API registry (`GET /api/admin/api-routes`), API metrics (`GET /api/admin/api-metrics`), system health, and append-only audit logs
 
 ### Frontend (`frontend/tests/*.test.tsx`)
-- Registration validation errors & submission
-- Login flow & error banner
-- Event listing, search, and filter API parameter calls
-- Booking quantity calculation, sold-out/past-event disablement, confirmation
+- INR currency formatting (`format.test.ts`: `₹499`, `₹1,499`, `₹1,25,000`, decimal `multiplyPrice`)
+- Registration validation errors & immediate redirect after account creation
+- Login flow, password visibility toggle & error banner
+- Event listing, search, and INR filter API parameter calls (`Min ₹` / `Max ₹`)
+- Booking quantity calculation in `₹`, sold-out/past-event disablement, confirmation
 - Cancellation modal flow
-- Admin-only UI access protection & event creation validation
-- Loading skeletons & API error states
+- Admin Control Center route gating & sidebar modules
 
 ### End-to-End (`frontend/e2e/vybe.spec.ts`)
-- Register and log in via UI
-- Browse & search events on Explorer
-- Book tickets and verify seat count updates
-- View My Bookings & cancel booking with modal confirmation
-- Admin login, create event, update event, add seats
+- Register and browse INR events immediately without email verification
+- Login, search events, book tickets in INR (`₹`), view My Bookings & cancel with modal confirmation
+- Admin login, access all 9 Control Center modules (Overview, Users, Events, Bookings, Revenue & Analytics, Database Management, API Management, System Monitoring, Audit Logs), create/update event in INR, and add seats
+- Responsive mobile viewport check without horizontal overflow
 
 ---
 

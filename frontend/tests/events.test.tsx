@@ -22,7 +22,7 @@ const sampleEvent = {
   category: 'Music',
   description: 'Spatial audio live show.',
   eventDateTime: new Date(Date.now() + 86400000).toISOString(),
-  ticketPrice: '89.00',
+  ticketPrice: '1499.00',
   totalSeats: 250,
   availableSeats: 64,
   imageUrl: 'https://example.com/img.jpg',
@@ -58,7 +58,9 @@ describe('Events Explorer UI', () => {
     renderExplorer();
 
     expect(await screen.findByText('Nocturne Spatial Audio Live')).toBeInTheDocument();
-    expect(screen.getByText(/\$89\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/₹1,499/)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Min ₹')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Max ₹')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Technology' }));
 

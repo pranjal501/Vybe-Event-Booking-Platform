@@ -61,7 +61,7 @@ export function EventFormModal({
       venue: '',
       date: '',
       time: '19:30',
-      ticketPrice: 50,
+      ticketPrice: 1499,
       totalSeats: 100,
       description: '',
       imageUrl:
@@ -243,7 +243,7 @@ export function EventFormModal({
 
           <div>
             <label htmlFor="ev-price" className="block text-xs font-medium text-[#A4A6AE] mb-1">
-              Price (USD)
+              Price (INR ₹)
             </label>
             <input
               id="ev-price"

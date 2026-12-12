@@ -39,11 +39,16 @@
 - **User Profile (`/profile`)**:
   - Displays user details, email, account role badge, and live booking statistics (total tickets booked, upcoming confirmed bookings, total bookings).
 
-### 1.3 Administration Dashboard (`/admin`)
-- Restricted exclusively to `ADMIN` accounts (enforced on backend API and frontend route guards).
-- **Overview Metrics**: Total events, upcoming events, total bookings, confirmed tickets, cancelled bookings, confirmed booking revenue (computed via exact decimal arithmetic).
-- **Event Management**: Create event (with unique `eventCode`, category, venue, date, time, ticket price, total seats, description, cover image URL), edit event, delete event (blocked if confirmed bookings exist), search/filter events, view details, and add seats (`POST /api/events/:id/add-seats`).
-- **Booking Management**: View all bookings across users/events, search by booking ID, filter by event and status (`CONFIRMED` / `CANCELLED`).
+### 1.3 Administration Control Center (`/admin/control-center`)
+- Restricted exclusively to `ADMIN` accounts (enforced independently on backend API and frontend route guards).
+- **Overview**: Real-time PostgreSQL KPIs and charts (`7d`, `30d`, `90d`, `all`) with **INR (`₹`)** revenue accounting.
+- **User Management**: Search/filter users, inspect booking history, update roles (with self-demotion and last-admin protection), suspend/reactivate accounts.
+- **Event Management**: Create/edit/delete events (`eventCode`, category, venue, date/time, INR price, seats, description, cover image), add seats (`POST /api/events/:id/add-seats`).
+- **Booking Management**: Cross-platform booking list, search by booking ID/customer, filter by event/status/date.
+- **Revenue & Analytics**: Exact decimal confirmed INR revenue, category & event breakdowns, average booking value.
+- **Database Management**: PostgreSQL connection status, safe database name, query latency, live table counts, and Prisma migration history.
+- **API Management**: Registered Express route catalog, live request counters, avg latency, and recent 4xx/5xx errors.
+- **System Monitoring & Audit Logs**: Uptime, server environment metadata, live activity feed, and append-only administrator audit log.
 
 ---
 

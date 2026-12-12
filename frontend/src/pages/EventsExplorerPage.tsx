@@ -234,7 +234,7 @@ export function EventsExplorerPage() {
                 setMinPrice(e.target.value);
                 setPage(1);
               }}
-              placeholder="Min $"
+              placeholder="Min ₹"
               aria-label="Minimum price"
               className="h-10 w-full rounded-xl bg-[#101114] vybe-border px-3 text-sm text-[#F5F5F2] placeholder:text-[#A4A6AE]/60 focus:border-[#D6FF62] focus:outline-none"
             />
@@ -247,7 +247,7 @@ export function EventsExplorerPage() {
                 setMaxPrice(e.target.value);
                 setPage(1);
               }}
-              placeholder="Max $"
+              placeholder="Max ₹"
               aria-label="Maximum price"
               className="h-10 w-full rounded-xl bg-[#101114] vybe-border px-3 text-sm text-[#F5F5F2] placeholder:text-[#A4A6AE]/60 focus:border-[#D6FF62] focus:outline-none"
             />

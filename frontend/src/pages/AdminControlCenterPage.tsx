@@ -5,6 +5,7 @@ import {
   BarChart3,
   Calendar,
   ClipboardList,
+  Database,
   Edit3,
   Eye,
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
   Ticket,
   Trash2,
   Users,
+  Webhook,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -28,7 +30,9 @@ import {
   TimeSeriesBarChart,
 } from '../components/admin/AdminCharts';
 import { AnalyticsModule } from '../components/admin/AnalyticsModule';
+import { ApiManagementModule } from '../components/admin/ApiManagementModule';
 import { BookingsModule } from '../components/admin/BookingsModule';
+import { DatabaseManagementModule } from '../components/admin/DatabaseManagementModule';
 import { EventFormModal } from '../components/admin/EventFormModal';
 import { SystemHealthModule } from '../components/admin/SystemHealthModule';
 import { UsersModule } from '../components/admin/UsersModule';
@@ -45,6 +49,8 @@ type ControlCenterSection =
   | 'events'
   | 'bookings'
   | 'analytics'
+  | 'database'
+  | 'api'
   | 'health'
   | 'logs';
 
@@ -58,8 +64,10 @@ const NAV_ITEMS: Array<{
   { id: 'events', label: 'Event Management', icon: <Calendar className="h-4 w-4" /> },
   { id: 'bookings', label: 'Booking Management', icon: <Ticket className="h-4 w-4" /> },
   { id: 'analytics', label: 'Revenue & Analytics', icon: <BarChart3 className="h-4 w-4" /> },
-  { id: 'health', label: 'System Health', icon: <Activity className="h-4 w-4" /> },
-  { id: 'logs', label: 'Activity Logs', icon: <ClipboardList className="h-4 w-4" /> },
+  { id: 'database', label: 'Database Management', icon: <Database className="h-4 w-4" /> },
+  { id: 'api', label: 'API Management', icon: <Webhook className="h-4 w-4" /> },
+  { id: 'health', label: 'System Monitoring', icon: <Activity className="h-4 w-4" /> },
+  { id: 'logs', label: 'Audit Logs', icon: <ClipboardList className="h-4 w-4" /> },
 ];
 
 export function AdminControlCenterPage() {
@@ -264,12 +272,10 @@ export function AdminControlCenterPage() {
                 </div>
               ) : (
                 <>
-                  {/* 12 KPI Cards */}
-                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-4">
+                  {/* Overview KPI Cards */}
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
                     {[
                       { label: 'Total Users', value: analytics.overview.totalUsers },
-                      { label: 'Verified Users', value: analytics.overview.verifiedUsers, accent: 'lime' },
-                      { label: 'Unverified Users', value: analytics.overview.unverifiedUsers },
                       { label: 'Total Events', value: analytics.overview.totalEvents },
                       { label: 'Upcoming Events', value: analytics.overview.upcomingEvents, accent: 'lavender' },
                       { label: 'Completed Events', value: analytics.overview.completedEvents },
@@ -526,10 +532,16 @@ export function AdminControlCenterPage() {
             <AnalyticsModule analytics={analytics} range={range} onRangeChange={setRange} />
           )}
 
-          {/* MODULE 6: SYSTEM HEALTH */}
+          {/* MODULE 6: DATABASE MANAGEMENT */}
+          {section === 'database' && <DatabaseManagementModule />}
+
+          {/* MODULE 7: API MANAGEMENT */}
+          {section === 'api' && <ApiManagementModule />}
+
+          {/* MODULE 8: SYSTEM MONITORING */}
           {section === 'health' && <SystemHealthModule />}
 
-          {/* MODULE 7: ADMIN ACTIVITY LOGS */}
+          {/* MODULE 9: AUDIT LOGS */}
           {section === 'logs' && <ActivityLogsModule />}
         </div>
       </div>

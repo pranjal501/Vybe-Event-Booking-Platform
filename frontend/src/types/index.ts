@@ -20,18 +20,8 @@ export interface User {
   email: string;
   role: UserRole;
   status?: UserStatus;
-  emailVerified: boolean;
-  emailVerifiedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
-}
-
-export interface EmailVerificationDelivery {
-  required: boolean;
-  emailDelivered: boolean;
-  provider?: 'smtp' | 'ethereal' | 'unconfigured';
-  previewUrl?: string | null;
-  error?: string;
 }
 
 export interface UserStats {
@@ -43,7 +33,6 @@ export interface UserStats {
 export interface AuthResponse {
   user: User;
   token: string;
-  emailVerification?: EmailVerificationDelivery;
 }
 
 export interface VybeEvent {
@@ -118,10 +107,9 @@ export interface AdminDashboardMetrics {
 
 export interface AdminAnalyticsResponse {
   range: AdminAnalyticsRange;
+  currency?: 'INR';
   overview: {
     totalUsers: number;
-    verifiedUsers: number;
-    unverifiedUsers: number;
     suspendedUsers: number;
     totalEvents: number;
     upcomingEvents: number;
@@ -191,8 +179,7 @@ export interface AdminSystemHealth {
     nodeEnv: string;
     nodeVersion: string;
     port: number;
-    smtpConfigured: boolean;
-    emailProvider: string;
+    currency?: string;
   };
   recentErrors: Array<{
     id: string;
@@ -207,6 +194,74 @@ export interface AdminSystemHealth {
     id: string;
     type: string;
     summary: string;
+    timestamp: string;
+  }>;
+}
+
+export interface AdminDatabaseHealth {
+  status: 'connected' | 'disconnected';
+  databaseName: string;
+  engine: string;
+  latencyMs: number;
+  checkedAt: string;
+  tableCounts: {
+    users: number;
+    events: number;
+    bookings: number;
+    auditLogs: number;
+  };
+  migrations: {
+    totalApplied: number;
+    hasPending: boolean;
+    history: Array<{
+      name: string;
+      finishedAt: string | null;
+      appliedStepsCount: number;
+      status: 'applied' | 'pending' | 'rolled_back';
+    }>;
+  };
+  recentErrors: Array<{
+    id: string;
+    code: string;
+    statusCode: number;
+    message: string;
+    path: string;
+    method: string;
+    timestamp: string;
+  }>;
+}
+
+export interface AdminApiRoutesResponse {
+  baseUrl: string;
+  totalRoutes: number;
+  routes: Array<{
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    path: string;
+    description: string;
+    authRequired: boolean;
+    adminOnly: boolean;
+    category: 'Health' | 'Auth' | 'Events' | 'Bookings' | 'Admin';
+  }>;
+}
+
+export interface AdminApiMetricsResponse {
+  totalRequests: number;
+  totalErrors: number;
+  errorRatePercent: number;
+  endpoints: Array<{
+    method: string;
+    path: string;
+    requestCount: number;
+    errorCount: number;
+    avgLatencyMs: number;
+    lastStatusCode: number;
+    lastSeenAt: string;
+  }>;
+  recentErrors: Array<{
+    id: string;
+    method: string;
+    path: string;
+    statusCode: number;
     timestamp: string;
   }>;
 }
